@@ -1,0 +1,60 @@
+spring:
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+  cloud:
+    gateway:
+      server:
+        webflux:
+          default-filters:
+            - RemoveRequestHeader=X-User-Id
+            - RemoveRequestHeader=X-User-Name
+            - RemoveRequestHeader=X-User-Roles
+            - RemoveRequestHeader=X-Internal-Token
+            - RemoveRequestHeader=X-Forwarded-Prefix
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                allowed-origin-patterns: "*"
+                allowed-methods: "*"
+                allowed-headers: "*"
+                allow-credentials: true
+          routes:
+            - id: event-booking-auth
+              uri: lb://event-booking-auth
+              predicates:
+                - Path=/auth/**,/api/user/**
+            - id: event-booking-catalog-service
+              uri: lb://event-booking-catalog-service
+              predicates:
+                - Path=/api/catalog/**
+            - id: event-booking-subscription-service
+              uri: lb://event-booking-subscription-service
+              predicates:
+                - Path=/api/subscription/**
+            - id: event-booking-notification-service
+              uri: lb://event-booking-notification-service
+              predicates:
+                - Path=/api/notification/**
+            - id: event-booking-ticketing-service
+              uri: lb://event-booking-ticketing-service
+              predicates:
+                - Path=/api/ticketing/**
+
+security:
+  public-paths:
+    - "POST /auth/register"
+    - "POST /auth/email-verifications"
+    - "POST /auth/email-verifications/verify"
+    - "POST /auth/login"
+    - "POST /auth/refresh"
+    - "POST /auth/password-reset/request"
+    - "POST /auth/password-reset/confirm"
+    - "GET /api/catalog/events"
+    - "GET /api/catalog/events/**"
+    - "GET /api/catalog/organizers/**"
+    - "GET /api/ticketing/events/*/ticket-types"
+    - "GET /api/subscription/organizers/*/subscriber-count"
+    - "/actuator/health"
+    - "/actuator/info"

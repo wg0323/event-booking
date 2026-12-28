@@ -1,0 +1,562 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Evenro</string>
+    <string name="brand_name">Evenro</string>
+    <string name="brand_dot">.</string>
+
+    <!-- 通用 -->
+    <string name="action_back">返回</string>
+    <string name="action_retry">重试</string>
+    <string name="action_reload">重新加载</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_confirm">确定</string>
+    <string name="action_save">保存</string>
+    <string name="action_done">完成</string>
+    <string name="action_close">关闭</string>
+    <string name="action_clear">清空</string>
+    <string name="action_apply">应用</string>
+    <string name="action_reset">重置</string>
+    <string name="action_more">更多</string>
+    <string name="action_next">下一步</string>
+    <string name="action_skip">跳过</string>
+    <string name="action_login">登录</string>
+    <string name="action_logout">退出登录</string>
+    <string name="action_share">分享</string>
+    <string name="action_undo">撤销</string>
+    <string name="cd_back">返回</string>
+    <string name="cd_close">关闭</string>
+    <string name="cd_clear">清空</string>
+    <string name="cd_search">搜索</string>
+    <string name="cd_filter">筛选</string>
+    <string name="cd_notifications">通知中心</string>
+    <string name="cd_share">分享活动</string>
+    <string name="cd_subscribe">订阅活动</string>
+    <string name="cd_subscribed">已订阅，点击取消订阅</string>
+    <string name="cd_subscribe_organizer">订阅主办方</string>
+    <string name="cd_subscribed_organizer">已订阅主办方，点击管理订阅</string>
+    <string name="cd_show_password">显示密码</string>
+    <string name="cd_hide_password">隐藏密码</string>
+    <string name="cd_expand">展开</string>
+    <string name="cd_collapse">收起</string>
+    <string name="cd_avatar">头像</string>
+    <string name="cd_event_cover">活动封面</string>
+    <string name="cd_organizer_avatar">主办方头像</string>
+
+    <!-- 错误与提示 -->
+    <string name="error_network">网络开小差了，请检查网络后重试。</string>
+    <string name="error_timeout">请求超时，请稍后重试。</string>
+    <string name="error_server">服务暂时不可用，请稍后重试。</string>
+    <string name="error_empty_data">服务返回数据异常，请稍后重试。</string>
+    <string name="error_unknown">出了点问题，请稍后重试。</string>
+    <string name="error_validation">填写内容有误，请检查后重试。</string>
+    <string name="error_conflict">操作冲突，请稍后重试。</string>
+    <string name="error_unauthorized">登录已过期，请重新登录。</string>
+    <string name="error_not_found">内容不存在或已下架。</string>
+    <string name="error_target_unavailable">该活动已取消，暂时无法订阅。</string>
+    <string name="error_load_failed">加载失败</string>
+    <string name="error_retry">重试</string>
+    <string name="msg_stage2_ticket">购票功能将在阶段 2 开放，敬请期待。</string>
+    <string name="msg_stage3">该功能将在阶段 3 开放，敬请期待。</string>
+    <string name="msg_stage3_message">私信功能将在阶段 3 开放，敬请期待。</string>
+    <string name="msg_stage3_calendar">日历功能将在阶段 3 开放</string>
+    <string name="msg_stage3_nearby">附近功能将在阶段 3 开放</string>
+    <string name="msg_stage1_organizer_center">主办方中心将在后续阶段开放，敬请期待。</string>
+    <string name="msg_stage3_tickets">我的票券将在阶段 2 开放，敬请期待。</string>
+    <string name="msg_stage3_settings">设置与隐私将在后续阶段开放，敬请期待。</string>
+    <string name="msg_share_tip">分享功能将在阶段 3 开放，敬请期待。</string>
+    <string name="msg_locate_tip">定位权限申请与高德定位将在阶段 3 接入。</string>
+    <string name="msg_login_required">请先登录后再继续操作。</string>
+
+    <!-- 分类 -->
+    <string name="category_music">音乐</string>
+    <string name="category_art">艺术</string>
+    <string name="category_tech">科技</string>
+    <string name="category_sports">体育</string>
+    <string name="category_food">美食</string>
+    <string name="category_design">设计</string>
+    <string name="category_other">其他</string>
+    <string name="category_all">全部</string>
+
+    <!-- 城市 -->
+    <string name="city_shanghai">上海</string>
+    <string name="city_beijing">北京</string>
+    <string name="city_shenzhen">深圳</string>
+    <string name="city_guangzhou">广州</string>
+    <string name="city_hangzhou">杭州</string>
+    <string name="city_chengdu">成都</string>
+    <string name="city_wuhan">武汉</string>
+    <string name="city_nanjing">南京</string>
+    <string name="city_xian">西安</string>
+    <string name="city_chongqing">重庆</string>
+    <string name="city_suzhou">苏州</string>
+    <string name="city_changsha">长沙</string>
+    <string name="city_xiamen">厦门</string>
+    <string name="city_tianjin">天津</string>
+    <string name="city_qingdao">青岛</string>
+
+    <!-- 国家 / 地区 -->
+    <string name="country_cn">中国</string>
+    <string name="country_hk">中国香港</string>
+    <string name="country_mo">中国澳门</string>
+    <string name="country_tw">中国台湾</string>
+    <string name="country_sg">新加坡</string>
+    <string name="country_my">马来西亚</string>
+    <string name="country_jp">日本</string>
+    <string name="country_kr">韩国</string>
+    <string name="country_us">美国</string>
+    <string name="country_gb">英国</string>
+    <string name="country_au">澳大利亚</string>
+    <string name="country_ca">加拿大</string>
+
+    <!-- 启动 -->
+    <string name="splash_tag">发现现场，尽兴而归</string>
+    <string name="splash_foot">活动发现 · 订阅提醒 · 安心购票</string>
+
+    <!-- 3 页引导 -->
+    <string name="onb_chip_1">发现身边的好活动</string>
+    <string name="onb_title_1">发现值得出发的现场</string>
+    <string name="onb_desc_1">从音乐节到设计夜谈，按你的兴趣和城市，找到此刻最想去的活动。</string>
+    <string name="onb_chip_2">一键订阅不遗漏</string>
+    <string name="onb_title_2">开售、改期、回流，都能及时看到</string>
+    <string name="onb_desc_2">订阅感兴趣的活动或主办方，把开售提醒、活动变更与临期提醒收进通知中心。</string>
+    <string name="onb_chip_3">购票与入场更简单</string>
+    <string name="onb_title_3">选好票档，几步完成购票</string>
+    <string name="onb_desc_3">微信支付或支付宝一键付款，电子票券保存在 App 内，入场、群聊与评价一站完成。</string>
+    <string name="onb_start">开始使用</string>
+    <string name="onb_counter">0%1$d / 03</string>
+
+    <!-- 登录 -->
+    <string name="auth_sign_in_kicker">WELCOME BACK</string>
+    <string name="auth_sign_in_title">欢迎回来</string>
+    <string name="auth_sign_in_lead">登录后继续订阅活动、管理票券，和主办方保持联系。</string>
+    <string name="label_email">邮箱</string>
+    <string name="label_password">密码</string>
+    <string name="hint_email">请输入邮箱</string>
+    <string name="hint_password">请输入密码</string>
+    <string name="auth_forgot_password">忘记密码？</string>
+    <string name="auth_login">登录</string>
+    <string name="auth_no_account">还没有 Evenro 账号？</string>
+    <string name="auth_go_sign_up">立即注册</string>
+    <string name="auth_guest_title">先随便逛逛</string>
+    <string name="auth_guest_desc">未登录也可以浏览活动与主办方</string>
+    <string name="auth_legal_prefix">登录即表示你已阅读并同意</string>
+    <string name="auth_user_agreement">《用户协议》</string>
+    <string name="auth_and">与</string>
+    <string name="auth_privacy_policy">《隐私政策》</string>
+    <string name="auth_session_expired">登录已过期，请重新登录。</string>
+
+    <!-- 表单校验 -->
+    <string name="err_email_invalid">请输入正确的邮箱地址。</string>
+    <string name="err_password_required">请输入密码。</string>
+    <string name="err_password_weak">密码至少 8 位，且同时包含字母和数字。</string>
+    <string name="err_confirm_mismatch">两次输入的密码不一致。</string>
+    <string name="err_name_required">请输入姓名。</string>
+    <string name="err_agree_required">请先阅读并同意用户协议与隐私政策。</string>
+    <string name="err_code_required">请输入 6 位数字验证码。</string>
+    <string name="err_email_and_password_required">请输入邮箱和密码。</string>
+
+    <!-- 认证错误文案 -->
+    <string name="auth_invalid_credentials">邮箱或密码错误，请重新输入。</string>
+    <string name="auth_email_not_verified">邮箱尚未验证，请先完成邮箱验证。</string>
+    <string name="auth_email_registered">该邮箱已注册，请直接登录。</string>
+    <string name="auth_code_invalid">验证码错误，请检查后重试。</string>
+    <string name="auth_code_expired">验证码已过期，请重新获取。</string>
+    <string name="auth_code_attempts">验证码错误次数过多，请重新获取。</string>
+    <string name="auth_code_frequent">发送太频繁，请稍后再试。</string>
+    <string name="auth_rate_limited">尝试次数过多，请稍后再试。</string>
+    <string name="auth_account_disabled">账号已被禁用，请联系客服。</string>
+    <string name="auth_email_send_failed">验证码邮件发送失败，请稍后重试。</string>
+
+    <!-- 注册 -->
+    <string name="auth_sign_up_kicker">CREATE ACCOUNT</string>
+    <string name="auth_sign_up_title">加入 Evenro</string>
+    <string name="auth_sign_up_lead">注册后即可订阅活动、购买门票，并在现场前后与主办方保持联系。</string>
+    <string name="label_name">姓名</string>
+    <string name="hint_name">怎么称呼你</string>
+    <string name="hint_email_signup">用于登录和接收验证码</string>
+    <string name="hint_password_signup">至少 8 位，包含字母与数字</string>
+    <string name="hint_password_tip">建议使用未在其他网站使用过的密码。</string>
+    <string name="label_confirm_password">确认密码</string>
+    <string name="hint_confirm_password">再次输入密码</string>
+    <string name="auth_agree_prefix">我已阅读并同意</string>
+    <string name="auth_create_account">创建账号</string>
+    <string name="auth_has_account">已有账号？</string>
+    <string name="auth_go_sign_in">去登录</string>
+
+    <!-- 验证邮箱 -->
+    <string name="auth_verify_kicker">VERIFY EMAIL</string>
+    <string name="auth_verify_title">验证你的邮箱</string>
+    <string name="auth_verify_lead">我们已向 %1$s 发送 6 位验证码，10 分钟内有效。</string>
+    <string name="auth_resend_prefix">没有收到邮件？</string>
+    <string name="auth_resend">重新发送</string>
+    <string name="auth_resend_countdown">重新发送（%1$ds）</string>
+    <string name="auth_resend_sent">验证码已重新发送，请稍后查看邮箱。</string>
+    <string name="auth_resend_failed">验证码发送失败，请稍后重试。</string>
+    <string name="auth_verify_tip">验证码仅用于本次注册，请勿转发给他人；如未收到请检查垃圾邮件。</string>
+    <string name="auth_verify_submit">验证并继续</string>
+    <string name="auth_change_email">更换邮箱</string>
+    <string name="auth_back_to_sign_in">返回登录</string>
+    <string name="auth_code_digit_cd">验证码第 %1$d 位</string>
+    <string name="auth_verifying">正在验证…</string>
+    <string name="auth_sending_code">正在发送…</string>
+
+    <!-- 重置密码 -->
+    <string name="auth_reset_kicker">RESET PASSWORD</string>
+    <string name="auth_reset_title">重新设置密码</string>
+    <string name="auth_reset_lead">验证注册邮箱后设置新密码。重置成功后，其他设备上的登录状态会失效。</string>
+    <string name="label_registered_email">注册邮箱</string>
+    <string name="label_verification_code">邮箱验证码</string>
+    <string name="hint_email_login">请输入注册邮箱</string>
+    <string name="hint_code">6 位数字验证码</string>
+    <string name="auth_send_code">获取验证码</string>
+    <string name="label_new_password">新密码</string>
+    <string name="label_confirm_new_password">确认新密码</string>
+    <string name="hint_new_password">再次输入新密码</string>
+    <string name="auth_reset_hint">验证码 10 分钟内有效，60 秒后可重新发送。</string>
+    <string name="auth_reset_submit">重置密码</string>
+    <string name="auth_remembered">想起密码了？</string>
+    <string name="auth_reset_success">密码已重置，请使用新密码登录。</string>
+    <string name="auth_reset_code_sent">验证码已发送至注册邮箱（如该邮箱已注册）。</string>
+
+    <!-- 选择兴趣 -->
+    <string name="interests_kicker">PERSONALIZE</string>
+    <string name="interests_title">选择你感兴趣的 3 个兴趣</string>
+    <string name="interests_lead">我们会优先推荐这些类型的活动，之后可在“我的 → 编辑资料”中修改。</string>
+    <string name="interests_count">%1$d/3</string>
+    <string name="interests_limit_hint">最多选择 3 个兴趣，请先取消一个再选择。</string>
+    <string name="interests_min_hint">请选择 3 个兴趣后再继续，或点击“跳过”保存当前选择。</string>
+    <string name="interests_next">下一步</string>
+    <string name="interests_legal">选择 3 个兴趣，帮助我们为你推荐更合适的活动。</string>
+    <string name="interests_saved">兴趣偏好已保存。</string>
+    <string name="interests_skip">跳过</string>
+    <string name="interests_saving">正在保存…</string>
+    <string name="cd_interest_selected">%1$s，已选择</string>
+    <string name="cd_interest_unselected">%1$s，未选择</string>
+
+    <!-- 选择城市 -->
+    <string name="city_kicker">YOUR CITY</string>
+    <string name="city_title">你在哪个城市？</string>
+    <string name="city_lead">用于推荐附近的活动与日历时间，之后可以在“我的”中随时修改。</string>
+    <string name="city_locate_title">当前定位 · 上海</string>
+    <string name="city_locate_desc">高德地图定位服务（阶段 3 接入）</string>
+    <string name="city_relocate">重新定位</string>
+    <string name="city_hot_title">热门城市</string>
+    <string name="city_hot_sub">找不到你的城市？当前版本先选择最近的城市，后续会支持地图搜索。</string>
+    <string name="city_finish">完成，开始探索</string>
+    <string name="city_legal">后续可在“我的 → 编辑资料”中修改城市。</string>
+    <string name="city_saved">城市偏好已保存。</string>
+    <string name="city_saving">正在保存…</string>
+    <string name="label_country_region">国家 / 地区</string>
+    <string name="label_city">城市</string>
+    <string name="city_not_selected">暂未选择</string>
+    <string name="city_none">暂不设置</string>
+    <string name="city_select_title">选择城市</string>
+    <string name="country_select_title">选择国家 / 地区</string>
+    <string name="city_search_placeholder">搜索城市</string>
+
+    <!-- 首页 -->
+    <string name="home_greeting_morning">早上好，%1$s</string>
+    <string name="home_greeting_noon">中午好，%1$s</string>
+    <string name="home_greeting_afternoon">下午好，%1$s</string>
+    <string name="home_greeting_evening">晚上好，%1$s</string>
+    <string name="home_greeting_guest">你好，欢迎来到 Evenro</string>
+    <string name="home_title">今天想去哪儿？</string>
+    <string name="home_guest_name">游客</string>
+    <string name="home_search_placeholder">搜索活动、主办方</string>
+    <string name="home_hot_title">热门活动</string>
+    <string name="home_my_subscriptions">我的订阅</string>
+    <string name="home_category_title">按分类浏览</string>
+    <string name="home_filter">筛选</string>
+    <string name="home_recent_title">近期热门</string>
+    <string name="home_view_all">查看全部</string>
+    <string name="home_tag_weekly">本周精选</string>
+    <string name="home_empty_title">暂时没有可展示的活动</string>
+    <string name="home_empty_desc">换个分类或稍后再来看看吧。</string>
+    <string name="home_notify_cd">通知中心，%1$d 条未读</string>
+    <string name="home_notify_cd_empty">通知中心</string>
+    <string name="home_cd_avatar">%1$s的头像</string>
+
+    <!-- 活动列表 -->
+    <string name="events_title">活动</string>
+    <string name="events_tab_upcoming">即将开始</string>
+    <string name="events_tab_past">往期活动</string>
+    <string name="events_past_hint">往期活动可查看介绍，但不可购票，也不再生成订阅提醒。</string>
+    <string name="events_ended">已结束</string>
+    <string name="events_cancelled">已取消</string>
+    <string name="events_empty_upcoming_title">暂时没有即将开始的活动</string>
+    <string name="events_empty_upcoming_desc">稍后再来看看，或调整筛选条件。</string>
+    <string name="events_empty_past_title">暂时没有往期活动</string>
+    <string name="events_empty_past_desc">结束或已取消的活动会展示在这里。</string>
+    <string name="events_load_more">加载更多</string>
+    <string name="events_no_more">已显示全部 %1$d 场活动</string>
+    <string name="events_load_more_failed">加载更多失败，点击重试</string>
+    <string name="events_loading_more">正在加载…</string>
+
+    <!-- 搜索 -->
+    <string name="search_title">搜索</string>
+    <string name="search_hint">搜索活动、主办方、场馆</string>
+    <string name="search_hot">热门搜索</string>
+    <string name="search_result_count">找到 %1$d 个活动</string>
+    <string name="search_result_count_city">找到 %1$d 个活动 · %2$s</string>
+    <string name="search_empty_title">没有找到相关活动</string>
+    <string name="search_empty_desc">换个关键词，或减少筛选条件再试试。</string>
+    <string name="search_edit_keyword">修改关键词</string>
+    <string name="search_clear_filters">清除筛选</string>
+    <string name="search_filters_applied">已应用 %1$d 项筛选</string>
+    <string name="search_searching">正在搜索…</string>
+    <string name="search_result_prefix">找到 </string>
+    <string name="search_result_suffix"> 个活动</string>
+    <string name="suggest_1">音乐现场</string>
+    <string name="suggest_2">设计夜谈</string>
+    <string name="suggest_3">艺术展</string>
+    <string name="suggest_4">篮球</string>
+    <string name="suggest_5">苏州河</string>
+    <string name="suggest_query_1">音乐</string>
+    <string name="suggest_query_2">设计</string>
+    <string name="suggest_query_3">艺术</string>
+    <string name="suggest_query_4">篮球</string>
+    <string name="suggest_query_5">苏州河</string>
+
+    <!-- 筛选 -->
+    <string name="filter_title">筛选</string>
+    <string name="filter_category">活动分类</string>
+    <string name="filter_time">时间</string>
+    <string name="filter_today">今天</string>
+    <string name="filter_tomorrow">明天</string>
+    <string name="filter_this_week">本周</string>
+    <string name="filter_custom">自定义</string>
+    <string name="filter_start_date">开始日期</string>
+    <string name="filter_end_date">结束日期</string>
+    <string name="filter_place">地点</string>
+    <string name="filter_city">选择城市</string>
+    <string name="filter_city_any">不限城市</string>
+    <string name="filter_place_hint">阶段 3 接入高德地图后支持按距离筛选。</string>
+    <string name="filter_price">价格区间</string>
+    <string name="filter_price_free">免费</string>
+    <string name="filter_price_under_100">¥100 以下</string>
+    <string name="filter_price_100_300">¥100–300</string>
+    <string name="filter_price_above_300">¥300 以上</string>
+    <string name="filter_min_price">最低价</string>
+    <string name="filter_max_price">最高价</string>
+    <string name="filter_hint">筛选将在服务端与关键词一起生效；无结果时返回空态。</string>
+    <string name="filter_reset">重置</string>
+    <string name="filter_apply">应用筛选</string>
+    <string name="filter_invalid_date">请输入正确的日期格式（yyyy-MM-dd），且开始日期不能晚于结束日期。</string>
+    <string name="filter_invalid_price">请输入正确的价格，且最低价不能高于最高价。</string>
+    <string name="filter_result_count">找到 %1$d 个活动</string>
+    <string name="filter_counting">正在统计结果…</string>
+    <string name="filter_date_placeholder">yyyy-MM-dd</string>
+
+    <!-- 活动详情 -->
+    <string name="detail_price_includes_fee">含服务费</string>
+    <string name="detail_cancelled_banner">主办方已取消本活动，订阅提醒同步停止。购票用户退款将按订单规则处理。</string>
+    <string name="detail_ended_banner">本活动已结束，不再支持订阅与购票。</string>
+    <string name="detail_cancel_reason">取消原因：%1$s</string>
+    <string name="detail_organizer_default_meta">活动主办方</string>
+    <string name="detail_subscribed_tip_title">已订阅 · 提醒会显示在通知中心</string>
+    <string name="detail_subscribed_tip_desc">开售、变更与临期信息会出现在通知中心，不会发送系统通知。</string>
+    <string name="detail_intro_title">活动介绍</string>
+    <string name="detail_expand">展开</string>
+    <string name="detail_collapse">收起</string>
+    <string name="detail_tickets_title">票档</string>
+    <string name="detail_no_tickets">暂无票档信息</string>
+    <string name="detail_ticket_sale_not_on_sale">未开售</string>
+    <string name="detail_ticket_sale_on_sale">在售</string>
+    <string name="detail_ticket_sale_sold_out">售罄</string>
+    <string name="detail_ticket_sale_ended">已结束</string>
+    <string name="detail_ticket_sale_inactive">已停用</string>
+    <string name="detail_ticket_limit">每单限购 %1$d–%2$d 张</string>
+    <string name="detail_ticket_limit_min">每单至少 %1$d 张</string>
+    <string name="detail_buy">立即购票</string>
+    <string name="detail_buy_cancelled">活动已取消</string>
+    <string name="detail_buy_ended">活动已结束</string>
+    <string name="detail_price_unavailable">票价信息暂时不可用，点击重试</string>
+    <string name="detail_price_free">免费</string>
+    <string name="detail_cd_organizer">查看主办方 %1$s</string>
+    <string name="detail_organizer_section">主办方</string>
+    <string name="detail_subscribe_success">已订阅，开售与变更信息会显示在通知中心。</string>
+    <string name="detail_unsubscribe_success">已取消订阅。</string>
+    <string name="detail_subscribe_failed">订阅操作失败，请稍后重试。</string>
+    <string name="detail_cancelled_sub_tip">活动已取消，无法订阅。</string>
+    <string name="detail_tickets_loading">正在加载票档…</string>
+    <string name="detail_price_tbd">价格待定</string>
+    <string name="detail_organizer_info">主办方信息</string>
+
+    <!-- 主办方 -->
+    <string name="organizer_title">主办方</string>
+    <string name="organizer_default_name">主办方</string>
+    <string name="organizer_meta_default">活动主办方</string>
+    <string name="organizer_stat_subscribers">订阅者</string>
+    <string name="organizer_stat_events">活动</string>
+    <string name="organizer_subscribe">订阅主办方</string>
+    <string name="organizer_subscribed">已订阅</string>
+    <string name="organizer_message">私信</string>
+    <string name="organizer_tab_about">简介</string>
+    <string name="organizer_tab_events">活动</string>
+    <string name="organizer_about_title">关于主办方</string>
+    <string name="organizer_about_empty">主办方还没有填写简介。</string>
+    <string name="organizer_about_subscribe_title">订阅说明</string>
+    <string name="organizer_about_subscribe_desc">订阅主办方后，新活动发布信息会显示在通知中心。主办方订阅与单个活动订阅相互独立，可分别管理。</string>
+    <string name="organizer_all_events">查看全部 %1$d 场活动</string>
+    <string name="organizer_no_events">主办方暂无即将开始的活动。</string>
+    <string name="organizer_events_empty_past">主办方暂无往期活动。</string>
+    <string name="organizer_subscribed_kicker">已订阅主办方</string>
+    <string name="organizer_sheet_subtitle">新活动发布时会显示在通知中心</string>
+    <string name="organizer_sheet_rules">提醒设置</string>
+    <string name="organizer_sheet_cancel">取消订阅</string>
+    <string name="organizer_sheet_keep">继续保留订阅</string>
+    <string name="organizer_subscribe_success">已订阅主办方，新活动信息会显示在通知中心。</string>
+    <string name="organizer_unsubscribe_success">已取消订阅主办方。</string>
+    <string name="organizer_subscribe_failed">订阅操作失败，请稍后重试。</string>
+    <string name="organizer_cd_avatar">%1$s 的头像</string>
+    <string name="organizer_more_cd">主办方更多操作</string>
+
+    <!-- 我的订阅 -->
+    <string name="subs_title">我的订阅</string>
+    <string name="subs_note_title">订阅提醒会显示在通知中心</string>
+    <string name="subs_note_desc">仅应用内可见，不会发送系统通知。打开应用或刷新时即可查看。</string>
+    <string name="subs_tab_events">活动</string>
+    <string name="subs_tab_organizers">主办方</string>
+    <string name="subs_empty_events_title">还没有订阅任何活动</string>
+    <string name="subs_empty_events_desc">订阅感兴趣的活动，开售、变更和临期提醒会出现在通知中心。</string>
+    <string name="subs_empty_organizers_title">还没有订阅任何主办方</string>
+    <string name="subs_empty_organizers_desc">订阅喜欢的主办方，新活动发布信息会出现在通知中心。</string>
+    <string name="subs_discover">去发现活动</string>
+    <string name="subs_error_title">订阅加载失败</string>
+    <string name="subs_error_desc">网络开小差了，请稍后重试。</string>
+    <string name="subs_retry">重新加载</string>
+    <string name="subs_tag_event">已订阅</string>
+    <string name="subs_tag_organizer">已订阅主办方</string>
+    <string name="subs_cancelled">已取消订阅。</string>
+    <string name="subs_cancelled_organizer">已取消订阅主办方。</string>
+    <string name="subs_cancel_failed">取消订阅失败，请稍后重试。</string>
+    <string name="subs_rules_saved">提醒设置已保存。</string>
+    <string name="subs_rules_save_failed">提醒设置保存失败，请稍后重试。</string>
+    <string name="subs_action_kicker_event">活动订阅</string>
+    <string name="subs_action_kicker_organizer">主办方订阅</string>
+    <string name="subs_action_subtitle_event">管理提醒或在不再需要时取消订阅</string>
+    <string name="subs_action_subtitle_organizer">新活动发布时会显示在通知中心</string>
+    <string name="subs_action_rules">提醒设置</string>
+    <string name="subs_action_cancel">取消订阅</string>
+    <string name="subs_action_more_cd">%1$s 的更多操作</string>
+    <string name="subs_rules_title">提醒设置</string>
+    <string name="subs_rules_kicker_event">活动订阅</string>
+    <string name="subs_rules_kicker_organizer">主办方订阅</string>
+    <string name="subs_rules_save">保存设置</string>
+    <string name="subs_rules_saving">正在保存…</string>
+    <string name="subs_rules_note">提醒仅显示在通知中心，不会发送系统通知。</string>
+    <string name="subs_rules_mandatory">必开</string>
+    <string name="rule_on_sale_title">开售提醒</string>
+    <string name="rule_on_sale_desc">开售前 15 分钟生成通知</string>
+    <string name="rule_stock_title">库存回流提醒</string>
+    <string name="rule_stock_desc">有票回流时生成通知</string>
+    <string name="rule_change_title">活动变更提醒</string>
+    <string name="rule_change_desc">时间、地点或入场规则变化时通知</string>
+    <string name="rule_cancel_title">活动取消提醒</string>
+    <string name="rule_cancel_desc">主办方取消活动时通知</string>
+    <string name="rule_remind_1d_title">开始前 1 天</string>
+    <string name="rule_remind_1d_desc">活动开始前 1 天生成通知</string>
+    <string name="rule_remind_1h_title">开始前 1 小时</string>
+    <string name="rule_remind_1h_desc">活动开始前 1 小时生成通知</string>
+    <string name="rule_org_new_title">新活动发布提醒</string>
+    <string name="rule_org_new_desc">主办方发布新活动时生成通知</string>
+    <string name="subs_unknown_event">已订阅的活动</string>
+    <string name="subs_unknown_organizer">已订阅的主办方</string>
+    <string name="subs_meta_unknown">时间地点待定</string>
+    <string name="subs_organizer_meta">主办方 · 新活动发布时提醒</string>
+
+    <!-- 通知中心 -->
+    <string name="notif_title">通知</string>
+    <string name="notif_mark_all_read">全部标为已读</string>
+    <string name="notif_unread">未读</string>
+    <string name="notif_history">历史通知</string>
+    <string name="notif_empty_title">暂无通知</string>
+    <string name="notif_empty_desc">订阅活动或主办方后，开售、变更和临期提醒会出现在这里。</string>
+    <string name="notif_discover">去发现活动</string>
+    <string name="notif_error_title">通知加载失败</string>
+    <string name="notif_error_desc">网络开小差了，请稍后重试。</string>
+    <string name="notif_type_on_sale">开售提醒</string>
+    <string name="notif_type_event_remind">活动提醒</string>
+    <string name="notif_type_event_change">活动变更</string>
+    <string name="notif_type_event_cancel">活动取消</string>
+    <string name="notif_type_organizer_new">主办方新活动</string>
+    <string name="notif_type_stock_return">库存回流</string>
+    <string name="notif_type_default">通知</string>
+    <string name="notif_mark_all_success">已全部标为已读。</string>
+    <string name="notif_mark_all_failed">操作失败，请稍后重试。</string>
+    <string name="notif_load_more_failed">加载更多失败，点击重试</string>
+    <string name="notif_unread_badge">%1$d 条未读</string>
+    <string name="notif_cd_item_unread">未读通知</string>
+    <string name="notif_mark_read_failed">标记已读失败，请稍后重试。</string>
+
+    <!-- 我的 -->
+    <string name="profile_title">我的</string>
+    <string name="profile_guest_name">未登录</string>
+    <string name="profile_guest_desc">登录后管理订阅、通知与个人资料</string>
+    <string name="profile_login_now">登录 / 注册</string>
+    <string name="profile_stat_events">活动订阅</string>
+    <string name="profile_stat_org">主办方订阅</string>
+    <string name="profile_stat_unread">未读通知</string>
+    <string name="profile_menu_subscriptions">我的订阅</string>
+    <string name="profile_menu_subscriptions_note">%1$d 个</string>
+    <string name="profile_menu_notifications">通知中心</string>
+    <string name="profile_menu_notifications_note">%1$d 条未读</string>
+    <string name="profile_menu_notifications_none">暂无未读</string>
+    <string name="profile_menu_edit">编辑资料</string>
+    <string name="profile_menu_organizer">主办方中心</string>
+    <string name="profile_menu_organizer_note">后续阶段开放</string>
+    <string name="profile_menu_tickets">我的票券</string>
+    <string name="profile_menu_tickets_note">阶段 2 开放</string>
+    <string name="profile_menu_settings">设置与隐私</string>
+    <string name="profile_menu_settings_note">后续阶段开放</string>
+    <string name="profile_menu_logout">退出登录</string>
+    <string name="profile_interests_prefix">喜欢%1$s</string>
+    <string name="profile_meta_separator"> · </string>
+    <string name="profile_city_unknown">未设置城市</string>
+    <string name="profile_logout_confirm_title">退出登录</string>
+    <string name="profile_logout_confirm_desc">退出后需要重新登录才能管理订阅与通知。</string>
+    <string name="profile_logout_success">已退出登录。</string>
+    <string name="profile_guest_hint">登录后可以订阅活动与主办方，接收开售、变更与临期提醒。</string>
+    <string name="profile_login_required_hint">登录后查看订阅、通知与个人资料</string>
+    <string name="profile_my_subscriptions_cd">查看我的订阅</string>
+    <string name="profile_edit_cd">编辑资料</string>
+    <string name="profile_interests_join">、</string>
+
+    <!-- 底部导航 -->
+    <string name="bottom_nav_home">首页</string>
+    <string name="bottom_nav_calendar">日历</string>
+    <string name="bottom_nav_nearby">附近</string>
+    <string name="bottom_nav_profile">我的</string>
+    <string name="bottom_nav_calendar_disabled">日历（阶段 3 开放）</string>
+    <string name="bottom_nav_nearby_disabled">附近（阶段 3 开放）</string>
+
+    <!-- 编辑资料 -->
+    <string name="edit_title">编辑资料</string>
+    <string name="edit_name">姓名</string>
+    <string name="edit_bio">简介</string>
+    <string name="hint_bio">介绍一下你自己（选填）</string>
+    <string name="edit_city">城市</string>
+    <string name="edit_interests">兴趣偏好</string>
+    <string name="edit_interests_count">已选 %1$d/3</string>
+    <string name="edit_save">保存</string>
+    <string name="edit_saving">正在保存…</string>
+    <string name="edit_saved">资料已更新。</string>
+    <string name="edit_save_failed">保存失败，请稍后重试。</string>
+    <string name="edit_saved_city_required">请选择城市。</string>
+
+    <!-- 占位 -->
+    <string name="time_tbd">时间待定</string>
+    <string name="place_tbd">地点待定</string>
+    <string name="price_tbd">价格待定</string>
+    <string name="price_starting_from">起</string>
+    <string name="price_free">免费</string>
+    <string name="state_loading">正在加载</string>
+
+    <!-- 无障碍 -->
+    <string name="cd_cover_of">%1$s 的封面</string>
+    <string name="cd_organizer_of">%1$s 的头像</string>
+    <string name="loading_more_cd">正在加载更多</string>
+    <string name="detail_title">活动详情</string>
+    <string name="detail_no_description">主办方暂未填写活动介绍。</string>
+    <string name="subs_restored">已恢复订阅。</string>
+</resources>

@@ -1,0 +1,99 @@
+# 本地开发中间件编排
+# 项目名固定 event-booking（Docker Desktop Compose 列表按项目名分组）
+# 内存预算：mem_limit 为容器 cgroup 上限、非固定占用；本文件仅含 7 个中间件，合计约 4.9G（Nacos 1G / MySQL 1.5G / Redis 256M / RabbitMQ 1G / MinIO 512M / MailHog 128M / Zipkin 512M）。
+# 6 个后端 Java 进程与 Android 模拟器运行在宿主机，不计入容器预算；如后续将业务服务纳入容器，可按需上调，但项目容器上限不超过 16G。
+name: event-booking
+
+services:
+  nacos:
+    image: nacos/nacos-server:v3.0.3
+    container_name: event-booking-nacos
+    mem_limit: 1g
+    environment:
+      MODE: standalone
+      NACOS_AUTH_ENABLE: "false"
+      NACOS_AUTH_TOKEN: ${NACOS_AUTH_TOKEN}
+      NACOS_AUTH_IDENTITY_KEY: ${NACOS_AUTH_IDENTITY_KEY}
+      NACOS_AUTH_IDENTITY_VALUE: ${NACOS_AUTH_IDENTITY_VALUE}
+      JVM_XMS: 256m
+      JVM_XMX: 512m
+    ports:
+      - "8848:8848"
+      - "9848:9848"
+      - "18080:8080"
+    volumes:
+      - nacos-data:/home/nacos/data
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.4
+    container_name: event-booking-mysql
+    mem_limit: 1536m
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --ngram_token_size=2
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    restart: unless-stopped
+
+  redis:
+    image: redis:8
+    container_name: event-booking-redis
+    mem_limit: 256m
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:4.3-management
+    container_name: event-booking-rabbitmq
+    mem_limit: 1g
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    restart: unless-stopped
+
+  minio:
+    image: quay.io/minio/minio:latest
+    container_name: event-booking-minio
+    mem_limit: 512m
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio-data:/data
+    restart: unless-stopped
+
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: event-booking-mailhog
+    mem_limit: 128m
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    restart: unless-stopped
+
+  zipkin:
+    image: openzipkin/zipkin:latest
+    container_name: event-booking-zipkin
+    mem_limit: 512m
+    ports:
+      - "9411:9411"
+    restart: unless-stopped
+
+volumes:
+  nacos-data:
+  mysql-data:
+  minio-data:

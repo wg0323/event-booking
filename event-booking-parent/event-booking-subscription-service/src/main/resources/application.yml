@@ -1,0 +1,61 @@
+server:
+  port: 8083
+  shutdown: graceful
+
+spring:
+  application:
+    name: event-booking-subscription-service
+  config:
+    import:
+      - optional:nacos:event-booking-common.yaml?refreshEnabled=true
+      - optional:nacos:event-booking-subscription-service.yaml?refreshEnabled=true
+  cloud:
+    nacos:
+      server-addr: ${NACOS_ADDR:127.0.0.1:8848}
+      username: ${NACOS_USERNAME:}
+      password: ${NACOS_PASSWORD:}
+      discovery:
+        namespace: ${NACOS_NAMESPACE:dev}
+        health-indicator:
+          enabled: true
+      config:
+        namespace: ${NACOS_NAMESPACE:dev}
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+mybatis-plus:
+  global-config:
+    db-config:
+      id-type: ASSIGN_ID
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  tracing:
+    sampling:
+      probability: 1.0
+  zipkin:
+    tracing:
+      endpoint: ${ZIPKIN_ENDPOINT:http://127.0.0.1:9411/api/v2/spans}
+
+knife4j:
+  enable: true
+  production: false
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+  packages-to-scan: com.eventbooking.subscription.controller
+
+logging:
+  level:
+    root: info

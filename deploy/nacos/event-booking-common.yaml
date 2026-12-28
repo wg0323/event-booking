@@ -1,0 +1,35 @@
+security:
+  jwt:
+    secret: ${JWT_SECRET:}
+    access-ttl-minutes: 15
+    refresh-ttl-days: 30
+    internal-ttl-seconds: 60
+
+idempotent:
+  min-key-length: 8
+  max-key-length: 128
+  in-progress-ttl: 30s
+  completed-ttl: 24h
+  max-result-bytes: 65536
+
+event-booking:
+  storage:
+    endpoint: ${MINIO_PUBLIC_ENDPOINT:http://10.0.2.2:9000}
+    access-key: ${MINIO_ROOT_USER:}
+    secret-key: ${MINIO_ROOT_PASSWORD:}
+    bucket: event-booking
+    presign-expiry-days: 7
+    upload-expiry-minutes: 15
+  snowflake:
+    worker-id: ${SNOWFLAKE_WORKER_ID:0}
+    datacenter-id: ${SNOWFLAKE_DATACENTER_ID:0}
+  outbox:
+    poll-interval-ms: 1500
+    confirm-timeout-seconds: 5
+    lock-seconds: 60
+
+spring:
+  cloud:
+    openfeign:
+      sentinel:
+        enabled: true
