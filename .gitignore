@@ -1,0 +1,58 @@
+# ============================================================
+# 通用（所有仓库）
+# ============================================================
+# IDE 与系统垃圾文件；本机配置不入库
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+Thumbs.db
+desktop.ini
+.DS_Store
+*.log
+
+# 构建产物
+target/
+
+# 用户指定：设计稿与设计文档目录不纳入 Git 管理（仅保留在本地）
+/design/
+/docs/
+
+# 签名私钥，绝不入库
+*.jks
+*.keystore
+
+# 本地环境覆盖与敏感变量文件（.env.example 模板可入库）
+.env
+.env.local
+.env.*.local
+deploy/.env
+
+# ============================================================
+# Spring Boot 后端
+# ============================================================
+# 运行日志（约定日志落仓库根 logs/）
+logs/
+# JVM 崩溃转储
+hs_err_pid*.log
+replay_pid*.log
+# 个人本地配置；application-dev.yml 属项目配置，要入库
+application-local.yml
+application-local.properties
+
+# ============================================================
+# Android（Kotlin + Compose）
+# ============================================================
+.gradle/
+build/
+# 本机 SDK 路径，必须忽略
+local.properties
+captures/
+.cxx/
+.externalNativeBuild/
+.kotlin/
+*.apk
+*.aab
+*.hprof
+/assets/.gitkeep
