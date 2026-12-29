@@ -135,6 +135,8 @@ data class TicketTypeDto(
     val minPerOrder: Int = 1,
     val maxPerOrder: Int = 4,
     val saleStatus: String = "ON_SALE",
+    val remainingStock: Int? = null,
+    val active: Boolean = true,
 )
 
 @Serializable
@@ -274,3 +276,129 @@ data class UnreadCountDto(val unreadCount: Int = 0)
 
 @Serializable
 data class ReadAllDto(val updatedCount: Int = 0)
+
+// ---------------- order / payment / ticket ----------------
+
+@Serializable
+data class OrderItemRequestDto(
+    val ticketTypeId: String,
+    val quantity: Int,
+)
+
+@Serializable
+data class CreateOrderRequest(
+    val eventId: String,
+    val items: List<OrderItemRequestDto>,
+    val voucherCode: String? = null,
+)
+
+@Serializable
+data class OrderItemDto(
+    val ticketTypeId: String = "",
+    val ticketTypeName: String? = null,
+    val quantity: Int = 0,
+    val unitAmount: String? = null,
+    val subtotalAmount: String? = null,
+)
+
+@Serializable
+data class OrderDto(
+    val id: String = "",
+    val orderNo: String = "",
+    val orderStatus: String = "",
+    val canPay: Boolean = false,
+    val closeReason: String? = null,
+    val eventId: String = "",
+    val eventTitle: String? = null,
+    val coverUrl: String? = null,
+    val venueName: String? = null,
+    val startTime: String? = null,
+    val endTime: String? = null,
+    val items: List<OrderItemDto> = emptyList(),
+    val itemCount: Int = 0,
+    val totalAmount: String? = null,
+    val discountAmount: String? = null,
+    val payableAmount: String? = null,
+    val paidAmount: String? = null,
+    val currency: String = "CNY",
+    val voucherCode: String? = null,
+    val expireTime: String? = null,
+    val paidTime: String? = null,
+    val closedTime: String? = null,
+    val createTime: String? = null,
+)
+
+@Serializable
+data class OrderPageDto(
+    val items: List<OrderDto> = emptyList(),
+    val nextCursor: String? = null,
+    val hasMore: Boolean = false,
+)
+
+@Serializable
+data class PayRequest(val channel: String)
+
+@Serializable
+data class PayDto(
+    val orderId: String = "",
+    val orderNo: String = "",
+    val paymentNo: String = "",
+    val channel: String = "",
+    val paymentStatus: String = "",
+    val amount: String? = null,
+    val mock: Boolean = false,
+    val payParams: Map<String, String>? = null,
+    val expireTime: String? = null,
+)
+
+@Serializable
+data class VoucherValidateRequest(
+    val code: String,
+    val eventId: String,
+    val amount: String,
+)
+
+@Serializable
+data class VoucherValidateDto(
+    val valid: Boolean = false,
+    val code: String? = null,
+    val name: String? = null,
+    val discountType: String? = null,
+    val discountValue: String? = null,
+    val discountAmount: String? = null,
+    val minSpendAmount: String? = null,
+    val message: String? = null,
+)
+
+@Serializable
+data class TicketDto(
+    val id: String = "",
+    val ticketNo: String = "",
+    val ticketCode: String = "",
+    val orderId: String = "",
+    val orderNo: String = "",
+    val eventId: String = "",
+    val ticketTypeId: String = "",
+    val ticketTypeName: String? = null,
+    val ticketStatus: String = "VALID",
+    val eventTitle: String? = null,
+    val venueName: String? = null,
+    val startTime: String? = null,
+    val endTime: String? = null,
+    val coverUrl: String? = null,
+    val attendeeName: String? = null,
+    val issuedTime: String? = null,
+    val usedTime: String? = null,
+)
+
+@Serializable
+data class MockNotifyRequest(val outcome: String)
+
+@Serializable
+data class MockNotifyResultDto(
+    val eventId: String = "",
+    val eventType: String = "",
+    val paymentNo: String = "",
+    val httpStatus: Int = 0,
+    val responseBody: String = "",
+)

@@ -33,6 +33,9 @@ public class EventSnapshotDTO {
     @Schema(description = "主办方 ID", type = "string")
     private Long organizerId;
 
+    @Schema(description = "主办方所属用户 ID", type = "string")
+    private Long organizerUserId;
+
     @Schema(description = "主办方名称")
     private String organizerName;
 

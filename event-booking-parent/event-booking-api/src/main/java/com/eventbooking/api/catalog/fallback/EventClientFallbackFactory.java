@@ -50,6 +50,18 @@ public class EventClientFallbackFactory implements FallbackFactory<EventClient> 
                 log.warn("catalog-service 批量主办方快照降级", cause);
                 return Result.fail(ErrorCode.REMOTE_SERVICE_ERROR.getCode(), "活动目录服务暂不可用");
             }
+
+            @Override
+            public Result<OrganizerBriefDTO> getOrganizerByUser(Long userId) {
+                log.warn("catalog-service 用户主办方查询降级 userId={}", userId, cause);
+                return Result.fail(ErrorCode.REMOTE_SERVICE_ERROR.getCode(), "活动目录服务暂不可用");
+            }
+
+            @Override
+            public Result<Boolean> isOrganizerOwner(Long organizerId, Long userId) {
+                log.warn("catalog-service 主办方归属校验降级 organizerId={} userId={}", organizerId, userId, cause);
+                return Result.fail(ErrorCode.REMOTE_SERVICE_ERROR.getCode(), "活动目录服务暂不可用");
+            }
         };
     }
 }

@@ -22,12 +22,12 @@ fun EventDetailRoute(
     onBack: () -> Unit,
     onOrganizerClick: (String) -> Unit,
     onRequireLogin: (eventId: String) -> Unit,
+    onBuyClick: (eventId: String) -> Unit,
     viewModel: EventDetailViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val messageController = rememberMessageController()
     val context = LocalContext.current
-    val stage2Tip = stringResource(R.string.msg_stage2_ticket)
     val shareTip = stringResource(R.string.msg_share_tip)
 
     LaunchedEffect(Unit) {
@@ -40,6 +40,7 @@ fun EventDetailRoute(
             onRequireLogin(eventId)
         }
     }
+    val canBuy = (state as? EventDetailUiState.Content)?.isLoggedIn == true
     Box(modifier = Modifier.fillMaxSize()) {
         EventDetailScreen(
             state = state,
@@ -48,7 +49,7 @@ fun EventDetailRoute(
             onToggleSubscribe = viewModel::toggleSubscription,
             onOrganizerClick = onOrganizerClick,
             onShareClick = { messageController.show(shareTip) },
-            onBuyClick = { messageController.show(stage2Tip) },
+            onBuyClick = { if (canBuy) onBuyClick(viewModel.eventId) else onRequireLogin(viewModel.eventId) },
             onRetryPrice = viewModel::retry,
         )
         EvenroMessageHost(

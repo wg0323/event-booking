@@ -28,6 +28,8 @@
         <module>event-booking-subscription-service</module>
         <module>event-booking-notification-service</module>
         <module>event-booking-ticketing-service</module>
+        <module>event-booking-order-service</module>
+        <module>event-booking-payment-service</module>
     </modules>
 
     <properties>

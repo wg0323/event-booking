@@ -5,9 +5,11 @@ import com.evenro.eventbooking.core.data.CatalogRepository
 import com.evenro.eventbooking.core.data.DefaultAuthRepository
 import com.evenro.eventbooking.core.data.DefaultCatalogRepository
 import com.evenro.eventbooking.core.data.DefaultNotificationRepository
+import com.evenro.eventbooking.core.data.DefaultOrderRepository
 import com.evenro.eventbooking.core.data.DefaultSubscriptionRepository
 import com.evenro.eventbooking.core.data.DefaultUserRepository
 import com.evenro.eventbooking.core.data.NotificationRepository
+import com.evenro.eventbooking.core.data.OrderRepository
 import com.evenro.eventbooking.core.data.SubscriptionRepository
 import com.evenro.eventbooking.core.data.UserRepository
 import com.evenro.eventbooking.core.datastore.SessionManager
@@ -56,6 +58,10 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindNotificationRepository(impl: DefaultNotificationRepository): NotificationRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindOrderRepository(impl: DefaultOrderRepository): OrderRepository
 
     @Binds
     @Singleton

@@ -51,6 +51,14 @@ object ErrorMapper {
         ErrorCodes.AUTH_RATE_LIMITED -> UiText.Res(R.string.auth_rate_limited)
         ErrorCodes.EMAIL_SEND_FAILED -> UiText.Res(R.string.auth_email_send_failed)
         ErrorCodes.SUBSCRIPTION_TARGET_UNAVAILABLE -> UiText.Res(R.string.error_target_unavailable)
-        else -> if (code.startsWith("AUTH_")) UiText.Res(R.string.error_unauthorized) else UiText.Res(R.string.error_unknown)
+        else -> when {
+            code.startsWith("AUTH_") -> UiText.Res(R.string.error_unauthorized)
+            code.startsWith("ORDER_") || code.startsWith("TICKETING_") ||
+                code.startsWith("PAYMENT_") || code.startsWith("REFUND_") || code.startsWith("CATALOG_") -> {
+                val server = (error as? ApiException)?.serverMessage
+                if (!server.isNullOrBlank()) UiText.Raw(server) else UiText.Res(R.string.error_unknown)
+            }
+            else -> UiText.Res(R.string.error_unknown)
+        }
     }
 }

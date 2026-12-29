@@ -15,7 +15,7 @@ public class NotificationRequestDTO {
     @Schema(description = "接收用户 ID", type = "string")
     private Long userId;
 
-    @Schema(description = "通知类型：ON_SALE/EVENT_REMIND/EVENT_CHANGE/EVENT_CANCEL/ORGANIZER_NEW_EVENT/STOCK_RETURN")
+    @Schema(description = "通知类型：ON_SALE/EVENT_REMIND/EVENT_CHANGE/EVENT_CANCEL/ORGANIZER_NEW_EVENT/STOCK_RETURN/ORDER_PAID/TICKET_ISSUED/REFUND_SUCCEEDED/REFUND_FAILED/ORGANIZER_NEW_BOOKING")
     private String notificationType;
 
     @Schema(description = "模板编码，与通知类型对应")

@@ -12,7 +12,7 @@ JCL_JAR=$(find "$HOME/.m2/repository/org/springframework/spring-jcl" -name "spri
 HASH=$(java -cp "$CRYPTO_JAR:$JCL_JAR" scripts/PasswordHashTool.java "$SEED_DEV_PASSWORD" | tr -d '\r\n')
 MYSQL="docker exec -i event-booking-mysql mysql -uroot -p${MYSQL_ROOT_PASSWORD} --default-character-set=utf8mb4"
 sed "s|{{DB_PASSWORD}}|${DB_PASSWORD}|g" db/init/00-databases.sql.template | $MYSQL
-for svc in auth catalog ticketing subscription notification; do
+for svc in auth catalog ticketing subscription notification order payment; do
   $MYSQL < "db/${svc}/01-schema.sql"
 done
 python - "$HASH" <<'PY' | $MYSQL
@@ -21,7 +21,7 @@ from pathlib import Path
 text = Path('db/auth/seed/01-seed.sql').read_text(encoding='utf-8')
 sys.stdout.write(text.replace('{{SEED_PASSWORD_HASH}}', sys.argv[1]))
 PY
-for svc in catalog ticketing subscription notification; do
+for svc in catalog ticketing subscription notification order payment; do
   $MYSQL < "db/${svc}/seed/01-seed.sql"
 done
 echo "seed data applied"

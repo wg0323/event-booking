@@ -10,6 +10,7 @@ import com.eventbooking.api.catalog.EventSnapshotDTO;
 import com.eventbooking.api.catalog.OrganizerBatchQueryDTO;
 import com.eventbooking.api.catalog.OrganizerBriefDTO;
 import com.eventbooking.api.notification.NotificationRequestDTO;
+import com.eventbooking.api.ticketing.StockReturnedEventDTO;
 import com.eventbooking.common.constant.EventMessageConstant;
 import com.eventbooking.common.exception.BizException;
 import com.eventbooking.common.exception.ErrorCode;
@@ -298,6 +299,42 @@ public class SubscriptionServiceImpl extends ServiceImpl<SubscriptionMapper, Sub
                 case EventMessageConstant.EVENT_CATALOG_CANCELLED -> handleCancelled(event);
                 case EventMessageConstant.EVENT_CATALOG_ENDED -> handleEnded(event);
                 default -> log.warn("忽略未知活动事件类型 eventType={}", eventType);
+            }
+        });
+    }
+
+    @Override
+    public void handleStockReturnedEvent(String messageId, StockReturnedEventDTO event) {
+        if (event == null || event.getEventId() == null) {
+            log.warn("库存回流事件缺少 eventId messageId={}", messageId);
+            return;
+        }
+        transactionTemplate.executeWithoutResult(status -> {
+            if (!consumeRecordService.tryConsume(
+                    EventMessageConstant.CONSUMER_GROUP_SUBSCRIPTION_TICKETING, messageId)) {
+                log.info("库存回流事件已消费，忽略重复投递 messageId={}", messageId);
+                return;
+            }
+            LocalDateTime now = TimeUtils.nowUtc();
+            LocalDateTime bucket = now.withMinute(now.getMinute() < 30 ? 0 : 30).withSecond(0).withNano(0);
+            String bucketStart = bucket.format(DateTimeFormatter.ofPattern("yyyyMMddHHmm"));
+            List<Subscription> subscriptions = list(new LambdaQueryWrapper<Subscription>()
+                    .eq(Subscription::getTargetType, TARGET_EVENT)
+                    .eq(Subscription::getTargetId, event.getEventId())
+                    .eq(Subscription::getSubscriptionStatus, STATUS_ACTIVE));
+            for (Subscription subscription : subscriptions) {
+                Map<String, SubscriptionRule> rules = ruleMap(listRules(subscription.getId()));
+                SubscriptionRule stockRule = rules.get(ruleKey(RULE_STOCK_RETURN, 0));
+                if (stockRule == null || Boolean.FALSE.equals(stockRule.getEnabled())) {
+                    continue;
+                }
+                Map<String, String> variables = baseVariables(
+                        event.getEventTitle() == null ? "" : event.getEventTitle(), "",
+                        event.getVenueName() == null ? "" : event.getVenueName(),
+                        event.getStartTime(), null, null, null);
+                appendNotification(subscription.getUserId(), RULE_STOCK_RETURN, RULE_STOCK_RETURN, variables,
+                        TARGET_EVENT, event.getEventId(), "/events/" + event.getEventId(), null,
+                        "STOCK_RETURN:" + event.getEventId() + ":" + subscription.getUserId() + ":" + bucketStart);
             }
         });
     }

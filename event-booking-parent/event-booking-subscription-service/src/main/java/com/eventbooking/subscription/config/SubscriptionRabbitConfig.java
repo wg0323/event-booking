@@ -35,8 +35,23 @@ public class SubscriptionRabbitConfig {
     }
 
     @Bean
+    public Queue subscriptionTicketingQueue() {
+        return QueueBuilder.durable(EventMessageConstant.QUEUE_SUBSCRIPTION_TICKETING)
+                .withArgument("x-dead-letter-exchange", EventMessageConstant.DLX_EXCHANGE)
+                .withArgument("x-dead-letter-routing-key", EventMessageConstant.DEAD_ROUTING_KEY)
+                .build();
+    }
+
+    @Bean
     public Queue deadLetterQueue() {
         return QueueBuilder.durable(EventMessageConstant.DEAD_QUEUE).build();
+    }
+
+    @Bean
+    public Binding subscriptionTicketingBinding() {
+        return BindingBuilder.bind(subscriptionTicketingQueue())
+                .to(eventExchange())
+                .with(EventMessageConstant.EVENT_TICKETING_STOCK_RETURNED);
     }
 
     @Bean

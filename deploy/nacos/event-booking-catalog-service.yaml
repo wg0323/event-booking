@@ -26,6 +26,21 @@ event-booking:
   dev-actions:
     enabled: true
 
+seata:
+  enabled: true
+  application-id: ${spring.application.name}
+  tx-service-group: event_booking_tx_group
+  enable-auto-data-source-proxy: true
+  service:
+    vgroup-mapping:
+      event_booking_tx_group: default
+    grouplist:
+      default: ${SEATA_HOST:127.0.0.1}:${SEATA_PORT:8091}
+  registry:
+    type: file
+  config:
+    type: file
+
 security:
   permit-all:
     - "GET /api/catalog/events"

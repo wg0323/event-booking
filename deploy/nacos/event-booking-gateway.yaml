@@ -41,6 +41,14 @@ spring:
               uri: lb://event-booking-ticketing-service
               predicates:
                 - Path=/api/ticketing/**
+            - id: event-booking-order-service
+              uri: lb://event-booking-order-service
+              predicates:
+                - Path=/api/order/**
+            - id: event-booking-payment-service
+              uri: lb://event-booking-payment-service
+              predicates:
+                - Path=/api/payment/**
 
 security:
   public-paths:
@@ -56,5 +64,6 @@ security:
     - "GET /api/catalog/organizers/**"
     - "GET /api/ticketing/events/*/ticket-types"
     - "GET /api/subscription/organizers/*/subscriber-count"
+    - "POST /api/payment/webhooks/**"
     - "/actuator/health"
     - "/actuator/info"

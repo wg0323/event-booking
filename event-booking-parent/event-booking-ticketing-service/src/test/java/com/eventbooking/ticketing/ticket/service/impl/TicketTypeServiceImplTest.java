@@ -1,6 +1,7 @@
 package com.eventbooking.ticketing.ticket.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.eventbooking.api.catalog.EventClient;
 import com.eventbooking.api.ticketing.EventTicketTypeSummaryDTO;
 import com.eventbooking.api.ticketing.TicketTypeBriefDTO;
 import com.eventbooking.ticketing.ticket.entity.TicketType;
@@ -22,7 +23,8 @@ class TicketTypeServiceImplTest {
 
     @Test
     void should_compute_sale_status_and_price_range() {
-        TicketTypeServiceImpl service = spy(new TicketTypeServiceImpl());
+        EventClient eventClient = mock(EventClient.class);
+        TicketTypeServiceImpl service = spy(new TicketTypeServiceImpl(eventClient));
         LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
         TicketType onSale = ticketType(1L, 100L, "普通票", "299.00", 100, 10, 5,
                 now.minusDays(1), now.plusDays(1));
@@ -53,7 +55,8 @@ class TicketTypeServiceImplTest {
 
     @Test
     void should_return_empty_when_event_ids_empty() {
-        TicketTypeServiceImpl service = new TicketTypeServiceImpl();
+        EventClient eventClient = mock(EventClient.class);
+        TicketTypeServiceImpl service = new TicketTypeServiceImpl(eventClient);
 
         assertTrue(service.listSummaries(List.of()).isEmpty());
         assertTrue(service.listSummaries(null).isEmpty());

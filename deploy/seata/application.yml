@@ -1,0 +1,25 @@
+server:
+  port: 7091
+
+spring:
+  application:
+    name: seata-server
+
+seata:
+  config:
+    type: file
+  registry:
+    type: file
+  server:
+    port: 8091
+  store:
+    mode: file
+    file:
+      dir: /seata-server/sessionStore
+      max-branch-session-size: 16384
+      max-global-session-size: 16384
+      file-write-buffer-size: 16384
+      max-write-thread-size: 4
+  security:
+    secret-key: ${SEATA_SECURITY_SECRET_KEY:event-booking-seata-server-secret}
+    token-validity-in-seconds: 1800

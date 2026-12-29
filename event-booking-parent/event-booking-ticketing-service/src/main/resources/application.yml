@@ -54,7 +54,7 @@ springdoc:
     enabled: true
   swagger-ui:
     path: /swagger-ui.html
-  packages-to-scan: com.eventbooking.ticketing.controller
+  packages-to-scan: com.eventbooking.ticketing
 
 logging:
   level:

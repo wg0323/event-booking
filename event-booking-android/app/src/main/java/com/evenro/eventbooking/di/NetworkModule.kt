@@ -6,6 +6,8 @@ import com.evenro.eventbooking.core.network.GatewayInterceptor
 import com.evenro.eventbooking.core.network.api.AuthApi
 import com.evenro.eventbooking.core.network.api.CatalogApi
 import com.evenro.eventbooking.core.network.api.NotificationApi
+import com.evenro.eventbooking.core.network.api.OrderApi
+import com.evenro.eventbooking.core.network.api.PaymentDevApi
 import com.evenro.eventbooking.core.network.api.SubscriptionApi
 import com.evenro.eventbooking.core.network.api.TicketingApi
 import com.evenro.eventbooking.core.network.api.UserApi
@@ -87,4 +89,12 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideNotificationApi(retrofit: Retrofit): NotificationApi = retrofit.create(NotificationApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideOrderApi(retrofit: Retrofit): OrderApi = retrofit.create(OrderApi::class.java)
+
+    @Provides
+    @Singleton
+    fun providePaymentDevApi(retrofit: Retrofit): PaymentDevApi = retrofit.create(PaymentDevApi::class.java)
 }

@@ -1,6 +1,6 @@
 # Event Booking（活动预订系统）
 
-> 面向城市活动参与者的活动发现、订阅提醒与购票平台，本仓库交付 P0 阶段一「发现与订阅」的微服务后端与 Android 客户端。
+> 面向城市活动参与者的活动发现、订阅提醒与购票平台，本仓库已交付 P0 阶段一「发现与订阅」与阶段二「交易闭环」的微服务后端与 Android 客户端。
 
 ## 📋 目录
 
@@ -16,7 +16,7 @@
 
 ## 项目简介
 
-活动预订系统（Evenro）采用全微服务架构：后端为 Spring Cloud Alibaba 微服务，Android 客户端通过网关访问各服务。当前完成 P0 阶段一范围——用户可注册登录、浏览与搜索活动、查看真实票档价格、订阅活动/主办方并在通知中心收到开售/变更/取消/临期提醒。阶段二起的交易闭环（下单、库存预占、支付、出票、退款）不在本次交付范围。
+活动预订系统（Evenro）采用全微服务架构：后端为 Spring Cloud Alibaba 微服务，Android 客户端通过网关访问各服务。当前已完成 P0 阶段一与阶段二范围——阶段一用户可注册登录、浏览与搜索活动、查看真实票档价格、订阅活动/主办方并接收开售/变更/取消/临期提醒；阶段二打通主办方发布活动与票档、选票下单锁库存、优惠码、Mock 支付与出票、我的票券、超时释放、取消退款与 Seata Saga 退款补偿。真实微信/支付宝商户适配与上架前合规、阶段三/四能力（聊天、评价、地图、等待室、运营后台）仍待后续迭代。
 
 ### 核心功能
 
@@ -30,7 +30,14 @@
 - √ Catalog 领域事件经本地消息表 Outbox + RabbitMQ 投递，订阅/通知服务消费幂等
 - √ 业务写接口 `Idempotency-Key` + `Content-Digest` 幂等、雪花 ID 字符串化、网关 JWT + Redis 在线会话双层校验
 - √ Android 客户端阶段一页面与交互，日历、附近入口置灰不可点击
-- 活动购票、支付、出票、退款、消息群聊、评价、地图、运营后台（规划中）
+- √ 主办方账号申请、Mock 收款账户开通、活动草稿创建/编辑/发布/取消（Seata AT 停售）
+- √ 主办方票档配置、选票下单（幂等锁库存）、优惠码校验与核销、订单查询/取消/超时关单释放
+- √ 支付单与 Mock 支付网关（手工模拟成功/失败/金额不符/延迟/重复/关单后回调）、回调验签与幂等、主动查单补偿、支付失败可重试
+- √ 支付成功出票（Ed25519 静态签名票码 + 客户端动态时间水印）、我的票券与订单详情
+- √ 全额退款 Seata Saga 编排（退款成功 -> 票券作废/库存回库 -> 通知；失败补偿回 PAID 并发 REFUND_FAILED）
+- √ 活动取消联动：未支付订单关闭释放库存，已支付订单逐笔退款，持票人收到活动取消通知
+- √ Android 客户端阶段二页面：选票下单、Mock 收银台、订单详情（含二维码票券）、我的订单与票券
+- 真实微信/支付宝商户适配器联调、消息群聊、评价、地图、运营后台（规划中/上线前接入）
 
 ## 界面预览
 
@@ -64,6 +71,7 @@
 | 消息队列 | RabbitMQ | 4.3-management |
 | 鉴权 | Spring Security + jjwt | 6.5.x / 0.13.0 |
 | 接口文档 | Knife4j（com.baizhukui fork） | 5.9.2 |
+| 分布式事务 | Seata（AT 停售 + Saga 退款编排） | 2.5.0 |
 | 对象存储 | MinIO | 随本地镜像（minio-java 8.6.0） |
 | 邮件/链路 | MailHog / Zipkin（Micrometer Tracing + Brave） | 随本地镜像 |
 | Android 构建 | Gradle / AGP / Kotlin / KSP | 9.6.0 / 9.5.0 / 2.3.21 / 2.3.16 |
@@ -83,7 +91,9 @@ event-booking/
 │   ├── event-booking-catalog-service/ # 8082：活动目录、搜索筛选、详情、主办方、Outbox 事件、dev 模拟
 │   ├── event-booking-subscription-service/ # 8083：订阅、规则、提醒任务、扫描、消费 catalog 事件
 │   ├── event-booking-notification-service/ # 8084：站内通知、已读、事务邮件、消费通知请求
-│   └── event-booking-ticketing-service/    # 8085：阶段 1 票档只读与批量摘要
+│   ├── event-booking-ticketing-service/    # 8085：票档配置/库存预占/出票/票券/退款作废/AT 停售
+│   ├── event-booking-order-service/        # 8086：订单、优惠码、超时关单、退款 Saga 编排
+│   └── event-booking-payment-service/      # 8087：支付单、Mock 支付网关、回调验签、退款、查单补偿
 ├── event-booking-android/             # Android 客户端（Gradle + Version Catalog，单模块 :app）
 ├── db/                                # 建库/建表/种子数据 SQL（人工执行）
 ├── deploy/                            # docker-compose.yml、.env.example、Nacos 配置 yaml
@@ -98,7 +108,7 @@ event-booking/
 ## 环境要求
 
 - JDK 17（本机实测 17.0.21.1）+ Maven 3.9+
-- Docker Desktop（用于启动 Nacos 3.0.3、MySQL 8.4、Redis 8、RabbitMQ 4.3、MinIO、MailHog、Zipkin）
+- Docker Desktop（用于启动 Nacos 3.0.3、MySQL 8.4、Redis 8、RabbitMQ 4.3、MinIO、MailHog、Zipkin、Seata TC 2.5.0）
 - Python 3.11+（运行 `scripts/seed_media.py` 与 `scripts/e2e-smoke.py`，需 `requests`）
 - Git Bash（执行 `scripts/*.sh`）
 - Android SDK：`platforms;android-36`、`build-tools;36.0.0` 及以上；Android 模拟器或真机
@@ -112,13 +122,13 @@ event-booking/
 # 1. 准备本地环境变量：按需填写数据库/消息/对象存储/JWT/种子密码等（deploy/.env 不入库）
 cp deploy/.env.example deploy/.env
 
-# 2. 启动本地中间件（compose 项目名 event-booking；Nacos 3.0.3 / MySQL 8.4 / Redis 8 / RabbitMQ 4.3 / MinIO / MailHog / Zipkin；容器内存上限合计约 4.9G）
+# 2. 启动本地中间件（compose 项目名 event-booking；Nacos 3.0.3 / MySQL 8.4 / Redis 8 / RabbitMQ 4.3 / MinIO / MailHog / Zipkin；容器内存上限合计约 5.6G）
 docker compose --env-file deploy/.env -f deploy/docker-compose.yml up -d
 
-# 3. 初始化 Nacos 管理员密码、创建 dev 命名空间并导入 deploy/nacos/*.yaml（7 份配置）
+# 3. 初始化 Nacos 管理员密码、创建 dev 命名空间并导入 deploy/nacos/*.yaml（9 份配置）
 bash scripts/init-nacos.sh
 
-# 4. 初始化 5 个业务库/同名账号、建表、导入种子数据并上传种子图片到 MinIO（手工脚本，应用不自动执行 SQL）
+# 4. 初始化 7 个业务库/同名账号、建表、导入种子数据并上传种子图片到 MinIO（手工脚本，应用不自动执行 SQL）
 bash scripts/seed-local.sh
 ```
 
@@ -132,7 +142,7 @@ mvn -Dmaven.test.skip=true package
 # 2. 运行单元测试（pom 默认跳过测试编译，需显式关闭 maven.test.skip；验证 JWT/认证校验/订阅错误语义/票档状态计算）
 mvn test -Dmaven.test.skip=false
 
-# 3. 启动网关（8080，唯一对外入口；其他 5 个服务各开一个终端按同样方式启动）
+# 3. 启动网关（8080，唯一对外入口；其他 7 个服务各开一个终端按同样方式启动）
 cd ..
 bash scripts/run-service.sh event-booking-parent/event-booking-gateway/target/event-booking-gateway-1.0.0-SNAPSHOT.jar
 
@@ -148,14 +158,20 @@ bash scripts/run-service.sh event-booking-parent/event-booking-subscription-serv
 # 7. 启动通知服务（8084）
 bash scripts/run-service.sh event-booking-parent/event-booking-notification-service/target/event-booking-notification-service-1.0.0-SNAPSHOT.jar
 
-# 8. 启动票务服务（8085，阶段 1 仅票档只读）
+# 8. 启动票务服务（8085）
 bash scripts/run-service.sh event-booking-parent/event-booking-ticketing-service/target/event-booking-ticketing-service-1.0.0-SNAPSHOT.jar
 
-# 9. 健康检查，网关返回 {"status":"UP"} 即启动成功（首次请求会初始化连接池，首次启动约需 1~3 分钟）
+# 9. 启动订单服务（8086）
+bash scripts/run-service.sh event-booking-parent/event-booking-order-service/target/event-booking-order-service-1.0.0-SNAPSHOT.jar
+
+# 10. 启动支付服务（8087）
+bash scripts/run-service.sh event-booking-parent/event-booking-payment-service/target/event-booking-payment-service-1.0.0-SNAPSHOT.jar
+
+# 11. 健康检查，网关返回 {"status":"UP"} 即启动成功（首次请求会初始化连接池，首次启动约需 1~3 分钟）
 curl http://127.0.0.1:8080/actuator/health
 ```
 
-接口文档地址（开发环境各服务直连）：`http://127.0.0.1:8081/doc.html`（auth）、`8082/doc.html`（catalog）、`8083/doc.html`（subscription）、`8084/doc.html`（notification）、`8085/doc.html`（ticketing）；Nacos 控制台 `http://127.0.0.1:18080`；MailHog 邮件界面 `http://127.0.0.1:8025`；Zipkin `http://127.0.0.1:9411`。
+接口文档地址（开发环境各服务直连）：`http://127.0.0.1:8081/doc.html`（auth）、`8082/doc.html`（catalog）、`8083/doc.html`（subscription）、`8084/doc.html`（notification）、`8085/doc.html`（ticketing）、`8086/doc.html`（order）、`8087/doc.html`（payment）；Nacos 控制台 `http://127.0.0.1:18080`；MailHog 邮件界面 `http://127.0.0.1:8025`；Zipkin `http://127.0.0.1:9411`。
 
 ### 端到端冒烟验证
 
@@ -163,8 +179,11 @@ curl http://127.0.0.1:8080/actuator/health
 # 1. 重置为全新种子数据（会清空 5 个业务库、开发队列与 Redis，仅限本地开发；需后端 6 服务已启动）
 bash scripts/reset-local.sh
 
-# 2. 执行 82 项接口冒烟（公开发现/搜索/认证/订阅/通知/幂等/Outbox 事件闭环/dev 模拟），需后端 6 服务已启动
+# 2. 执行阶段一 82 项接口冒烟（公开发现/搜索/认证/订阅/通知/幂等/Outbox 事件闭环/dev 模拟），需后端 8 服务已启动
 python scripts/e2e-smoke.py
+
+# 3. 执行阶段二 73 项交易闭环冒烟（下单/幂等/优惠码/Mock 支付回调/出票/退款 Saga/失败补偿/并发零超卖/超时释放/活动取消 AT）
+python scripts/e2e-phase2-smoke.py
 ```
 
 ### Android 客户端
@@ -175,7 +194,7 @@ cd event-booking-android
 # 1. 编译 Debug 包（默认网关 http://10.0.2.2:8080，产物 app/build/outputs/apk/debug/app-debug.apk）
 ./gradlew.bat assembleDebug
 
-# 2. 运行 94 个 JVM 单元测试（校验、过滤参数、幂等头、拦截器、分页与各 ViewModel）
+# 2. 运行 JVM 单元测试（校验、过滤参数、幂等头、拦截器、分页、各 ViewModel 与阶段二订单金额计算）
 ./gradlew.bat testDebugUnitTest
 
 # 3. Lint 检查（当前 0 errors；仅未使用资源/新版本提示等 warning）
@@ -201,13 +220,17 @@ cd event-booking-android
 | `deploy/nacos/event-booking-common.yaml` → `event-booking.storage.*`、`idempotent.*`、`security.jwt.*` | 公共配置：对象存储、幂等 TTL/长度、JWT 密钥占位与有效期、Outbox 轮询参数 | 见文件 |
 | `deploy/nacos/event-booking-gateway.yaml` → `security.public-paths` | 网关匿名白名单（登录/注册/公开 GET/健康检查），其余一律要求 Bearer token | 见文件 |
 | `deploy/nacos/event-booking-*-service.yaml` → `spring.datasource.*`、`spring.data.redis.*`、`spring.rabbitmq.*`、`security.permit-all` | 各服务独立库账号、Redis/RabbitMQ 连接、服务级白名单与 Outbox/提醒/开发动作开关 | 见文件 |
+| `deploy/nacos/event-booking-*-service.yaml` → `seata.*` | Seata 客户端事务分组 `event_booking_tx_group → default`、TC 地址 `SEATA_HOST:SEATA_PORT`（默认 127.0.0.1:8091）；catalog/ticketing 开启 AT 代理，order 关闭 AT 代理仅启用 Saga 引擎 | 见文件 |
+| `deploy/nacos/event-booking-payment-service.yaml` → `event-booking.payment.mock.enabled` | 是否启用 Mock 支付网关（仅开发/测试为 true，生产必须关闭并配置真实渠道） | `true`（Nacos dev） |
+| `deploy/nacos/event-booking-ticketing-service.yaml` → `event-booking.ticketing.ticket-sign.*` | Ed25519 票码签名 `kid` 与私钥；未显式配置时从 `JWT_SECRET` 派生开发密钥，生产必须配置独立密钥 | 空（开发派生） |
+| `deploy/nacos/event-booking-order-service.yaml` → `event-booking.order.*` | 支付时限（默认 10 分钟）、预占宽限、关单扫描间隔、Saga 租户 | 见文件 |
 | 各服务 `application.yml` → `spring.cloud.nacos.config.namespace` | Nacos 命名空间（默认 `dev`），通过环境变量 `NACOS_NAMESPACE` 覆盖 | `dev` |
 | `event-booking-android/app/build.gradle.kts` → `debugGatewayBaseUrl` | Android 调试包网关地址，默认模拟器宿主机别名 | `http://10.0.2.2:8080` |
 
 ## 部署指南
 
 1. 打包：`cd event-booking-parent && mvn -Dmaven.test.skip=true package`，每个服务产出可独立运行的 `target/event-booking-*-1.0.0-SNAPSHOT.jar`，运行日志写入仓库根 `logs/event-booking-*.log`（按时间 + 大小滚动）。
-2. 单服务镜像：6 个服务各自提供 `Dockerfile`（如 `event-booking-parent/event-booking-gateway/Dockerfile`），先执行 `mvn package` 再在仓库根执行 `docker build -f event-booking-parent/event-booking-auth/Dockerfile -t event-booking-auth:1.0.0 .`（其余服务同理）；容器运行时通过环境变量注入 `JWT_SECRET`、`DB_PASSWORD`、`MINIO_ROOT_USER`、`MINIO_ROOT_PASSWORD`、`NACOS_*`、`RABBITMQ_*`、`ZIPKIN_ENDPOINT`。
+2. 单服务镜像：8 个服务各自提供 `Dockerfile`（如 `event-booking-parent/event-booking-gateway/Dockerfile`），先执行 `mvn package` 再在仓库根执行 `docker build -f event-booking-parent/event-booking-auth/Dockerfile -t event-booking-auth:1.0.0 .`（其余服务同理）；容器运行时通过环境变量注入 `JWT_SECRET`、`DB_PASSWORD`、`MINIO_ROOT_USER`、`MINIO_ROOT_PASSWORD`、`NACOS_*`、`RABBITMQ_*`、`ZIPKIN_ENDPOINT`。
 3. 生产环境不要使用 `deploy/docker-compose.yml` 本地单机配置：Nacos 需集群 + 持久化 + 开启鉴权，MySQL/Redis/RabbitMQ/MinIO 使用托管或高可用实例并启用密码/TLS；仅暴露网关或外层负载均衡端口，业务服务、Nacos 控制台、Zipkin、邮件界面不暴露公网；各服务 `knife4j.production=true` 关闭文档；真实邮件服务与域名 SPF/DKIM/DMARC（D-03）、真实支付商户与结算模式（D-02）在上线阶段接入。
 4. Android 发布：正式包需配置安全网关 HTTPS 地址与签名 keystore（不入库），release 配置已开启 R8/shrinkResources、禁止明文 HTTP 与敏感数据备份；Android SDK 30+ 上架前补充商店隐私标签、崩溃监控与隐私合规检查。
 

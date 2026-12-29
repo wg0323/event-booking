@@ -57,6 +57,9 @@ public class CatalogEventDTO {
     @Schema(description = "活动状态：DRAFT/PUBLISHED/ENDED/CANCELLED")
     private String eventStatus;
 
+    @Schema(description = "售卖模式：NORMAL/HOT_QUEUE")
+    private String saleMode;
+
     @Schema(description = "取消原因")
     private String cancelReason;
 

@@ -98,6 +98,8 @@ data class TicketType(
     val minPerOrder: Int = 1,
     val maxPerOrder: Int = 4,
     val saleStatus: String = "ON_SALE",
+    val remainingStock: Int? = null,
+    val active: Boolean = true,
 )
 
 data class EventDetail(
@@ -207,4 +209,86 @@ data class NotificationPage(
     val nextCursor: String? = null,
     val hasMore: Boolean = false,
     val unreadCount: Int = 0,
+)
+
+data class OrderItem(
+    val ticketTypeId: String,
+    val ticketTypeName: String? = null,
+    val quantity: Int = 0,
+    val unitAmount: String? = null,
+    val subtotalAmount: String? = null,
+)
+
+data class Order(
+    val id: String,
+    val orderNo: String,
+    val orderStatus: String,
+    val canPay: Boolean = false,
+    val closeReason: String? = null,
+    val eventId: String = "",
+    val eventTitle: String? = null,
+    val coverUrl: String? = null,
+    val venueName: String? = null,
+    val startTime: String? = null,
+    val endTime: String? = null,
+    val items: List<OrderItem> = emptyList(),
+    val itemCount: Int = 0,
+    val totalAmount: String? = null,
+    val discountAmount: String? = null,
+    val payableAmount: String? = null,
+    val paidAmount: String? = null,
+    val currency: String = "CNY",
+    val voucherCode: String? = null,
+    val expireTime: String? = null,
+    val paidTime: String? = null,
+    val closedTime: String? = null,
+    val createTime: String? = null,
+) {
+    val isPaid: Boolean get() = orderStatus.equals("PAID", ignoreCase = true)
+    val isRefunded: Boolean get() = orderStatus.equals("REFUNDED", ignoreCase = true)
+    val isClosed: Boolean get() = orderStatus.equals("CLOSED", ignoreCase = true)
+}
+
+data class OrderPage(
+    val items: List<Order>,
+    val nextCursor: String? = null,
+    val hasMore: Boolean = false,
+)
+
+data class PayInfo(
+    val orderId: String,
+    val orderNo: String,
+    val paymentNo: String,
+    val channel: String,
+    val paymentStatus: String,
+    val amount: String? = null,
+    val mock: Boolean = false,
+    val payParams: Map<String, String> = emptyMap(),
+)
+
+data class VoucherCheck(
+    val valid: Boolean,
+    val code: String? = null,
+    val name: String? = null,
+    val discountAmount: String? = null,
+    val message: String? = null,
+)
+
+data class Ticket(
+    val id: String,
+    val ticketNo: String,
+    val ticketCode: String,
+    val orderId: String,
+    val orderNo: String,
+    val eventId: String,
+    val ticketTypeId: String,
+    val ticketTypeName: String? = null,
+    val ticketStatus: String = "VALID",
+    val eventTitle: String? = null,
+    val venueName: String? = null,
+    val startTime: String? = null,
+    val endTime: String? = null,
+    val coverUrl: String? = null,
+    val issuedTime: String? = null,
+    val usedTime: String? = null,
 )

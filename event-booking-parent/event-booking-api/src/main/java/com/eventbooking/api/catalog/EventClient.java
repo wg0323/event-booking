@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
@@ -28,4 +29,11 @@ public interface EventClient {
 
     @PostMapping("/organizers/batch")
     Result<List<OrganizerBriefDTO>> batchGetOrganizerBriefs(@RequestBody OrganizerBatchQueryDTO query);
+
+    @GetMapping("/organizers/by-user/{userId}")
+    Result<OrganizerBriefDTO> getOrganizerByUser(@PathVariable("userId") Long userId);
+
+    @GetMapping("/organizers/{organizerId}/owner")
+    Result<Boolean> isOrganizerOwner(@PathVariable("organizerId") Long organizerId,
+                                     @RequestParam("userId") Long userId);
 }

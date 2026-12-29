@@ -184,6 +184,26 @@ public class NotificationServiceImpl extends ServiceImpl<NotificationMapper, Not
             case "STOCK_RETURN" -> new RenderedNotification(
                     "《" + eventTitle + "》有票回流",
                     "你订阅的活动新增可售票，点击查看票档与余票。");
+            case "ORDER_PAID" -> new RenderedNotification(
+                    "购票成功",
+                    "《" + eventTitle + "》订单 " + value(variables, "orderNo") + " 已支付成功，实付 ¥"
+                            + value(variables, "amount") + "，电子票正在生成，可在订单详情查看。");
+            case "TICKET_ISSUED" -> new RenderedNotification(
+                    "电子票已生成",
+                    "《" + eventTitle + "》共 " + value(variables, "ticketCount")
+                            + " 张电子票已发放，" + startTimeText + " 在" + venueName + "使用，点击查看票券。");
+            case "REFUND_SUCCEEDED" -> new RenderedNotification(
+                    "退款成功",
+                    "《" + eventTitle + "》订单 " + value(variables, "orderNo") + " 退款 ¥"
+                            + value(variables, "amount") + " 已原路退回，票券已作废。");
+            case "REFUND_FAILED" -> new RenderedNotification(
+                    "退款处理中",
+                    "《" + eventTitle + "》订单 " + value(variables, "orderNo")
+                            + " 的退款暂未成功，平台将尽快人工处理，请留意后续通知。");
+            case "ORGANIZER_NEW_BOOKING" -> new RenderedNotification(
+                    "新订单通知",
+                    "《" + eventTitle + "》新增一笔已支付订单，金额 ¥" + value(variables, "amount")
+                            + "，请及时查看订单。");
             default -> new RenderedNotification(
                     value(variables, "title").isEmpty() ? "活动通知" : value(variables, "title"),
                     value(variables, "content"));

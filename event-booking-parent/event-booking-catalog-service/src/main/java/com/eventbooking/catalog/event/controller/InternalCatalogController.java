@@ -5,6 +5,7 @@ import com.eventbooking.api.catalog.EventSnapshotDTO;
 import com.eventbooking.api.catalog.OrganizerBatchQueryDTO;
 import com.eventbooking.api.catalog.OrganizerBriefDTO;
 import com.eventbooking.catalog.event.service.EventService;
+import com.eventbooking.catalog.organizer.entity.OrganizerProfile;
 import com.eventbooking.catalog.organizer.service.OrganizerService;
 import com.eventbooking.common.result.Result;
 import io.swagger.v3.oas.annotations.Operation;
@@ -63,5 +64,26 @@ public class InternalCatalogController {
     @PostMapping("/organizers/batch")
     public Result<List<OrganizerBriefDTO>> batchOrganizerBriefs(@RequestBody OrganizerBatchQueryDTO query) {
         return Result.ok(organizerService.batchGetBriefs(query == null ? null : query.getOrganizerIds()));
+    }
+
+    @Operation(summary = "按用户查询主办方", description = "返回该用户的主办方简要信息；未申请返回 404")
+    @ApiResponse(responseCode = "200", description = "查询成功")
+    @ApiResponse(responseCode = "404", description = "尚未申请成为主办方")
+    @GetMapping("/organizers/by-user/{userId}")
+    public Result<OrganizerBriefDTO> organizerByUser(
+            @Parameter(description = "用户 ID", required = true) @PathVariable Long userId) {
+        OrganizerProfile profile = organizerService.requireByUserId(userId);
+        return Result.ok(organizerService.getBrief(profile.getId()));
+    }
+
+    @Operation(summary = "校验主办方归属", description = "判断指定用户是否为主办方所属用户")
+    @ApiResponse(responseCode = "200", description = "校验成功")
+    @GetMapping("/organizers/{organizerId}/owner")
+    public Result<Boolean> organizerOwner(
+            @Parameter(description = "主办方 ID", required = true) @PathVariable Long organizerId,
+            @Parameter(description = "用户 ID", required = true)
+            @org.springframework.web.bind.annotation.RequestParam("userId") Long userId) {
+        OrganizerProfile profile = organizerService.requireProfile(organizerId);
+        return Result.ok(profile.getUserId() != null && profile.getUserId().equals(userId));
     }
 }

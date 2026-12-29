@@ -17,6 +17,36 @@ spring:
     port: ${RABBITMQ_PORT:5672}
     username: ${RABBITMQ_DEFAULT_USER:}
     password: ${RABBITMQ_DEFAULT_PASS:}
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    listener:
+      simple:
+        default-requeue-rejected: false
+
+event-booking:
+  outbox:
+    enabled: true
+  ticketing:
+    reserve-scan-interval-ms: 15000
+    reconcile-interval-ms: 300000
+    ticket-sign:
+      kid: ${TICKET_SIGN_KID:eb1}
+      private-key: ${TICKET_SIGN_PRIVATE_KEY:}
+
+seata:
+  enabled: true
+  application-id: ${spring.application.name}
+  tx-service-group: event_booking_tx_group
+  enable-auto-data-source-proxy: true
+  service:
+    vgroup-mapping:
+      event_booking_tx_group: default
+    grouplist:
+      default: ${SEATA_HOST:127.0.0.1}:${SEATA_PORT:8091}
+  registry:
+    type: file
+  config:
+    type: file
 
 security:
   permit-all:

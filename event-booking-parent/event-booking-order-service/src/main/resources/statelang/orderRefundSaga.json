@@ -1,0 +1,115 @@
+{
+  "Name": "orderRefundSaga",
+  "Comment": "订单全额退款编排：标记退款中 -> 提交退款 -> 等待退款成功(pivot) -> 作废票券并回库 -> 标记已退款",
+  "Version": "1.0.0",
+  "RecoverStrategy": "Forward",
+  "StartState": "MarkOrderRefunding",
+  "States": {
+    "MarkOrderRefunding": {
+      "Type": "ServiceTask",
+      "ServiceName": "orderRefundAction",
+      "ServiceMethod": "markOrderRefunding",
+      "CompensateState": "CompensateMarkOrderRefunding",
+      "Input": [
+        "$.[params]"
+      ],
+      "Next": "SubmitRefund",
+      "Catch": [
+        {
+          "Exceptions": [
+            "java.lang.Exception"
+          ],
+          "Next": "CompensationTrigger"
+        }
+      ]
+    },
+    "CompensateMarkOrderRefunding": {
+      "Type": "ServiceTask",
+      "ServiceName": "orderRefundAction",
+      "ServiceMethod": "compensateMarkOrderRefunding",
+      "Input": [
+        "$.[params]"
+      ]
+    },
+    "SubmitRefund": {
+      "Type": "ServiceTask",
+      "ServiceName": "orderRefundAction",
+      "ServiceMethod": "submitRefund",
+      "Input": [
+        "$.[params]"
+      ],
+      "Next": "WaitRefundSuccess",
+      "Catch": [
+        {
+          "Exceptions": [
+            "java.lang.Exception"
+          ],
+          "Next": "CompensationTrigger"
+        }
+      ]
+    },
+    "WaitRefundSuccess": {
+      "Type": "ServiceTask",
+      "ServiceName": "orderRefundAction",
+      "ServiceMethod": "waitRefundSuccess",
+      "Input": [
+        "$.[params]"
+      ],
+      "Next": "VoidTicketsAndReturnStock",
+      "Catch": [
+        {
+          "Exceptions": [
+            "java.lang.Exception"
+          ],
+          "Next": "CompensationTrigger"
+        }
+      ]
+    },
+    "VoidTicketsAndReturnStock": {
+      "Type": "ServiceTask",
+      "ServiceName": "orderRefundAction",
+      "ServiceMethod": "voidTicketsAndReturnStock",
+      "Input": [
+        "$.[params]"
+      ],
+      "Next": "MarkOrderRefunded",
+      "Catch": [
+        {
+          "Exceptions": [
+            "java.lang.Exception"
+          ],
+          "Next": "CompensationTrigger"
+        }
+      ]
+    },
+    "MarkOrderRefunded": {
+      "Type": "ServiceTask",
+      "ServiceName": "orderRefundAction",
+      "ServiceMethod": "markOrderRefunded",
+      "Input": [
+        "$.[params]"
+      ],
+      "Next": "Succeed",
+      "Catch": [
+        {
+          "Exceptions": [
+            "java.lang.Exception"
+          ],
+          "Next": "CompensationTrigger"
+        }
+      ]
+    },
+    "Succeed": {
+      "Type": "Succeed"
+    },
+    "CompensationTrigger": {
+      "Type": "CompensationTrigger",
+      "Next": "Fail"
+    },
+    "Fail": {
+      "Type": "Fail",
+      "ErrorCode": "REFUND_SAGA_FAILED",
+      "Message": "退款编排失败"
+    }
+  }
+}

@@ -24,6 +24,10 @@ import com.evenro.eventbooking.feature.onboarding.OnboardingRoute
 import com.evenro.eventbooking.feature.onboarding.SelectCityRoute
 import com.evenro.eventbooking.feature.onboarding.SelectInterestsRoute
 import com.evenro.eventbooking.feature.organizer.OrganizerRoute
+import com.evenro.eventbooking.feature.order.BuyTicketRoute
+import com.evenro.eventbooking.feature.order.CashierRoute
+import com.evenro.eventbooking.feature.order.OrderDetailRoute
+import com.evenro.eventbooking.feature.order.OrdersRoute
 import com.evenro.eventbooking.feature.profile.EditProfileRoute
 import com.evenro.eventbooking.feature.profile.ProfileRoute
 import com.evenro.eventbooking.feature.search.SearchRoute
@@ -230,6 +234,7 @@ fun EvenroApp(
                 onLoginClick = { requireLogin(null) },
                 onSubscriptionsClick = { navController.navigate(AppRoutes.SUBSCRIPTIONS) },
                 onNotificationsClick = { navController.navigate(AppRoutes.NOTIFICATIONS) },
+                onOrdersClick = { tab -> navController.navigate(AppRoutes.orders(tab)) },
                 onEditClick = { navController.navigate(AppRoutes.EDIT_PROFILE) },
                 onLoggedOut = {
                     navController.navigate(AppRoutes.signIn()) {
@@ -274,6 +279,7 @@ fun EvenroApp(
                 onBack = { navController.popBackStack() },
                 onOrganizerClick = { organizerId -> navController.navigate(AppRoutes.organizer(organizerId)) },
                 onRequireLogin = { eventId -> requireLogin(AppRoutes.eventDetail(eventId)) },
+                onBuyClick = { eventId -> navController.navigate(AppRoutes.buyTicket(eventId)) },
             )
         }
 
@@ -311,6 +317,65 @@ fun EvenroApp(
             EditProfileRoute(
                 onBack = { navController.popBackStack() },
                 onSaved = { navController.popBackStack() },
+            )
+        }
+
+        composable(
+            route = AppRoutes.BUY_TICKET_PATTERN,
+            arguments = listOf(navArgument("eventId") { type = NavType.StringType }),
+        ) {
+            BuyTicketRoute(
+                onBack = { navController.popBackStack() },
+                onOpenCashier = { orderId, paymentNo ->
+                    navController.navigate(AppRoutes.cashier(orderId, paymentNo))
+                },
+                onOpenOrder = { orderId ->
+                    navController.navigate(AppRoutes.orderDetail(orderId))
+                },
+            )
+        }
+
+        composable(
+            route = AppRoutes.CASHIER_PATTERN,
+            arguments = listOf(
+                navArgument("orderId") { type = NavType.StringType },
+                navArgument("paymentNo") { type = NavType.StringType },
+            ),
+        ) {
+            CashierRoute(
+                onBack = { navController.popBackStack() },
+                onPaid = { orderId ->
+                    navController.navigate(AppRoutes.orderDetail(orderId)) {
+                        launchSingleTop = true
+                    }
+                },
+                onOpenOrder = { orderId ->
+                    navController.navigate(AppRoutes.orderDetail(orderId)) {
+                        launchSingleTop = true
+                    }
+                },
+            )
+        }
+
+        composable(
+            route = AppRoutes.ORDER_DETAIL_PATTERN,
+            arguments = listOf(navArgument("orderId") { type = NavType.StringType }),
+        ) {
+            OrderDetailRoute(
+                onBack = { navController.popBackStack() },
+                onOpenCashier = { orderId, paymentNo ->
+                    navController.navigate(AppRoutes.cashier(orderId, paymentNo))
+                },
+            )
+        }
+
+        composable(
+            route = AppRoutes.ORDERS_PATTERN,
+            arguments = listOf(navArgument("tab") { type = NavType.StringType; defaultValue = "orders" }),
+        ) {
+            OrdersRoute(
+                onBack = { navController.popBackStack() },
+                onOpenOrder = { orderId -> navController.navigate(AppRoutes.orderDetail(orderId)) },
             )
         }
     }

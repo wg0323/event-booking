@@ -35,4 +35,17 @@ object AppRoutes {
     const val SUBSCRIPTIONS = "subscriptions"
     const val NOTIFICATIONS = "notifications"
     const val EDIT_PROFILE = "edit_profile"
+
+    const val BUY_TICKET_PATTERN = "event/{eventId}/buy"
+    fun buyTicket(eventId: String): String = "event/${Uri.encode(eventId)}/buy"
+
+    const val CASHIER_PATTERN = "cashier/{orderId}/{paymentNo}"
+    fun cashier(orderId: String, paymentNo: String): String =
+        "cashier/${Uri.encode(orderId)}/${Uri.encode(paymentNo)}"
+
+    const val ORDER_DETAIL_PATTERN = "orders/{orderId}"
+    fun orderDetail(orderId: String): String = "orders/${Uri.encode(orderId)}"
+
+    const val ORDERS_PATTERN = "orders?tab={tab}"
+    fun orders(tab: String = "orders"): String = "orders?tab=$tab"
 }

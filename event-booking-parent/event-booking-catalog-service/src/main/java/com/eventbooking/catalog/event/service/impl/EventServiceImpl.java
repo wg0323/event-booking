@@ -7,10 +7,15 @@ import com.eventbooking.api.catalog.EventSnapshotDTO;
 import com.eventbooking.api.catalog.OrganizerBriefDTO;
 import com.eventbooking.api.ticketing.EventTicketTypeSummaryDTO;
 import com.eventbooking.api.ticketing.TicketTypeBriefDTO;
+import com.eventbooking.api.ticketing.SaleControlClient;
+import com.eventbooking.api.ticketing.StopSaleRequestDTO;
 import com.eventbooking.api.ticketing.TicketTypeClient;
 import com.eventbooking.api.ticketing.TicketTypeSummaryQueryDTO;
 import com.eventbooking.catalog.event.dto.DevSimulateDTO;
 import com.eventbooking.catalog.event.dto.EventQueryDTO;
+import com.eventbooking.catalog.event.dto.OrganizerEventCancelDTO;
+import com.eventbooking.catalog.event.dto.OrganizerEventCreateDTO;
+import com.eventbooking.catalog.event.dto.OrganizerEventUpdateDTO;
 import com.eventbooking.catalog.event.entity.EventInfo;
 import com.eventbooking.catalog.event.entity.EventMedia;
 import com.eventbooking.catalog.event.mapper.EventInfoMapper;
@@ -24,15 +29,20 @@ import com.eventbooking.catalog.organizer.entity.OrganizerProfile;
 import com.eventbooking.catalog.organizer.service.OrganizerService;
 import com.eventbooking.common.constant.EventMessageConstant;
 import com.eventbooking.common.enums.CategoryEnum;
+import com.eventbooking.common.enums.CityEnum;
 import com.eventbooking.common.exception.BizException;
 import com.eventbooking.common.exception.ErrorCode;
 import com.eventbooking.common.result.Result;
+import com.eventbooking.common.util.ResultUtils;
 import com.eventbooking.common.util.TimeUtils;
 import com.eventbooking.framework.outbox.service.OutboxService;
 import com.eventbooking.framework.storage.service.StorageService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.seata.core.context.RootContext;
+import org.apache.seata.spring.annotation.GlobalTransactional;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -82,6 +92,10 @@ public class EventServiceImpl extends ServiceImpl<EventInfoMapper, EventInfo> im
     private final TransactionTemplate transactionTemplate;
     private final StringRedisTemplate stringRedisTemplate;
     private final ObjectMapper objectMapper;
+    private final SaleControlClient saleControlClient;
+
+    @Value("${event-booking.dev-actions.enabled:false}")
+    private boolean devActionsEnabled;
 
     @Override
     public EventPageVO listEvents(EventQueryDTO query) {
@@ -197,7 +211,7 @@ public class EventServiceImpl extends ServiceImpl<EventInfoMapper, EventInfo> im
             throw new BizException(ErrorCode.CATALOG_EVENT_NOT_FOUND);
         }
         OrganizerProfile organizer = organizerService.getById(event.getOrganizerId());
-        return toSnapshot(event, organizer == null ? null : organizer.getName());
+        return toSnapshot(event, organizer);
     }
 
     @Override
@@ -211,15 +225,15 @@ public class EventServiceImpl extends ServiceImpl<EventInfoMapper, EventInfo> im
         for (EventInfo event : events) {
             organizerIds.add(event.getOrganizerId());
         }
-        Map<Long, String> organizerNames = new HashMap<>();
+        Map<Long, OrganizerProfile> organizers = new HashMap<>();
         if (!organizerIds.isEmpty()) {
             for (OrganizerProfile profile : organizerService.listByIds(organizerIds)) {
-                organizerNames.put(profile.getId(), profile.getName());
+                organizers.put(profile.getId(), profile);
             }
         }
         Map<Long, EventSnapshotDTO> byId = new LinkedHashMap<>();
         for (EventInfo event : events) {
-            byId.put(event.getId(), toSnapshot(event, organizerNames.get(event.getOrganizerId())));
+            byId.put(event.getId(), toSnapshot(event, organizers.get(event.getOrganizerId())));
         }
         for (Long id : eventIds) {
             EventSnapshotDTO snapshot = byId.get(id);
@@ -297,6 +311,372 @@ public class EventServiceImpl extends ServiceImpl<EventInfoMapper, EventInfo> im
             }
         });
         invalidateCacheVersion();
+    }
+
+    @Override
+    public EventDetailVO getOrganizerEvent(Long userId, Long eventId) {
+        OrganizerProfile organizer = organizerService.requireByUserId(userId);
+        EventInfo event = requireOwnedEvent(organizer, eventId);
+        return buildOrganizerDetailVO(event, organizer);
+    }
+
+    @Override
+    public EventDetailVO createOrganizerEvent(Long userId, OrganizerEventCreateDTO dto) {
+        OrganizerProfile organizer = requireActiveOrganizer(userId);
+        if (dto == null) {
+            throw new BizException(ErrorCode.VALIDATION_ERROR, "请求体不能为空");
+        }
+        validateOrganizerEventFields(dto.getTitle(), dto.getCategoryCode(), dto.getCityCode(),
+                dto.getStartTime(), dto.getEndTime(), dto.getSaleStartTime(), dto.getSaleEndTime(),
+                dto.getVenueName(), dto.getAddress());
+        LocalDateTime now = TimeUtils.nowUtc();
+        EventInfo event = new EventInfo();
+        event.setOrganizerId(organizer.getId());
+        event.setTitle(dto.getTitle().trim());
+        event.setDescription(dto.getDescription());
+        event.setCategoryCode(dto.getCategoryCode().trim().toUpperCase());
+        event.setCoverObjectKey(dto.getCoverObjectKey());
+        event.setStartTime(dto.getStartTime());
+        event.setEndTime(dto.getEndTime());
+        event.setTimezone(StringUtils.hasText(dto.getTimezone()) ? dto.getTimezone().trim() : "Asia/Shanghai");
+        event.setVenueName(dto.getVenueName().trim());
+        event.setAddress(dto.getAddress().trim());
+        event.setCityCode(dto.getCityCode().trim());
+        event.setLatitude(dto.getLatitude());
+        event.setLongitude(dto.getLongitude());
+        event.setSaleStartTime(dto.getSaleStartTime());
+        event.setSaleEndTime(dto.getSaleEndTime());
+        event.setCurrency(StringUtils.hasText(dto.getCurrency()) ? dto.getCurrency().trim().toUpperCase() : "CNY");
+        event.setEventStatus("DRAFT");
+        event.setSaleMode("NORMAL");
+        event.setEventVersion(1);
+        event.setRecommendWeight(0);
+        event.setCreateTime(now);
+        event.setUpdateTime(now);
+        save(event);
+        return buildOrganizerDetailVO(event, organizer);
+    }
+
+    @Override
+    public EventDetailVO updateOrganizerEvent(Long userId, Long eventId, OrganizerEventUpdateDTO dto) {
+        OrganizerProfile organizer = requireActiveOrganizer(userId);
+        EventInfo event = requireOwnedEvent(organizer, eventId);
+        if (dto == null) {
+            throw new BizException(ErrorCode.VALIDATION_ERROR, "请求体不能为空");
+        }
+        LocalDateTime now = TimeUtils.nowUtc();
+        if ("CANCELLED".equals(event.getEventStatus()) || "ENDED".equals(event.getEventStatus())) {
+            throw new BizException(ErrorCode.CATALOG_EVENT_NOT_EDITABLE, "活动已结束或已取消，不可编辑");
+        }
+        if ("PUBLISHED".equals(event.getEventStatus()) && event.getStartTime() != null
+                && !now.isBefore(event.getStartTime())) {
+            throw new BizException(ErrorCode.CATALOG_EVENT_NOT_EDITABLE, "活动已开始，不可编辑核心信息");
+        }
+        boolean changed = false;
+        if (StringUtils.hasText(dto.getTitle()) && !dto.getTitle().trim().equals(event.getTitle())) {
+            event.setTitle(dto.getTitle().trim());
+            changed = true;
+        }
+        if (dto.getDescription() != null && !Objects.equals(dto.getDescription(), event.getDescription())) {
+            event.setDescription(dto.getDescription());
+            changed = true;
+        }
+        if (StringUtils.hasText(dto.getCategoryCode())) {
+            String category = dto.getCategoryCode().trim().toUpperCase();
+            if (CategoryEnum.fromCode(category) == null) {
+                throw new BizException(ErrorCode.VALIDATION_ERROR, "分类编码不合法");
+            }
+            if (!category.equals(event.getCategoryCode())) {
+                event.setCategoryCode(category);
+                changed = true;
+            }
+        }
+        if (dto.getCoverObjectKey() != null && !Objects.equals(dto.getCoverObjectKey(), event.getCoverObjectKey())) {
+            event.setCoverObjectKey(dto.getCoverObjectKey());
+            changed = true;
+        }
+        if (dto.getStartTime() != null && !dto.getStartTime().equals(event.getStartTime())) {
+            event.setStartTime(dto.getStartTime());
+            changed = true;
+        }
+        if (dto.getEndTime() != null && !dto.getEndTime().equals(event.getEndTime())) {
+            event.setEndTime(dto.getEndTime());
+            changed = true;
+        }
+        if (StringUtils.hasText(dto.getTimezone()) && !dto.getTimezone().trim().equals(event.getTimezone())) {
+            event.setTimezone(dto.getTimezone().trim());
+            changed = true;
+        }
+        if (StringUtils.hasText(dto.getVenueName()) && !dto.getVenueName().trim().equals(event.getVenueName())) {
+            event.setVenueName(dto.getVenueName().trim());
+            changed = true;
+        }
+        if (StringUtils.hasText(dto.getAddress()) && !dto.getAddress().trim().equals(event.getAddress())) {
+            event.setAddress(dto.getAddress().trim());
+            changed = true;
+        }
+        if (StringUtils.hasText(dto.getCityCode())) {
+            String city = dto.getCityCode().trim();
+            if (CityEnum.fromCode(city) == null) {
+                throw new BizException(ErrorCode.VALIDATION_ERROR, "城市编码不合法");
+            }
+            if (!city.equals(event.getCityCode())) {
+                event.setCityCode(city);
+                changed = true;
+            }
+        }
+        if (dto.getLatitude() != null && !dto.getLatitude().equals(event.getLatitude())) {
+            event.setLatitude(dto.getLatitude());
+            changed = true;
+        }
+        if (dto.getLongitude() != null && !dto.getLongitude().equals(event.getLongitude())) {
+            event.setLongitude(dto.getLongitude());
+            changed = true;
+        }
+        if (dto.getSaleStartTime() != null && !dto.getSaleStartTime().equals(event.getSaleStartTime())) {
+            event.setSaleStartTime(dto.getSaleStartTime());
+            changed = true;
+        }
+        if (dto.getSaleEndTime() != null && !dto.getSaleEndTime().equals(event.getSaleEndTime())) {
+            event.setSaleEndTime(dto.getSaleEndTime());
+            changed = true;
+        }
+        if (!StringUtils.hasText(event.getTitle()) || !StringUtils.hasText(event.getVenueName())
+                || !StringUtils.hasText(event.getAddress())) {
+            throw new BizException(ErrorCode.VALIDATION_ERROR, "标题、场馆名称与地址不能为空");
+        }
+        if (event.getStartTime() == null || event.getEndTime() == null
+                || !event.getEndTime().isAfter(event.getStartTime())) {
+            throw new BizException(ErrorCode.VALIDATION_ERROR, "结束时间必须晚于开始时间");
+        }
+        if (event.getSaleStartTime() == null || event.getSaleEndTime() == null
+                || !event.getSaleEndTime().isAfter(event.getSaleStartTime())) {
+            throw new BizException(ErrorCode.VALIDATION_ERROR, "停售时间必须晚于开售时间");
+        }
+        if (!changed) {
+            return buildOrganizerDetailVO(event, organizer);
+        }
+        boolean published = "PUBLISHED".equals(event.getEventStatus());
+        if (published) {
+            event.setEventVersion(nextVersion(event));
+        }
+        event.setUpdateTime(now);
+        transactionTemplate.executeWithoutResult(status -> {
+            updateById(event);
+            if (published) {
+                publishEvent(event, organizer.getName(), EventMessageConstant.EVENT_CATALOG_CHANGED, now);
+            }
+        });
+        if (published) {
+            invalidateCacheVersion();
+        }
+        return buildOrganizerDetailVO(event, organizer);
+    }
+
+    @Override
+    public EventDetailVO publishOrganizerEvent(Long userId, Long eventId) {
+        OrganizerProfile organizer = requireActiveOrganizer(userId);
+        EventInfo event = requireOwnedEvent(organizer, eventId);
+        if (!"DRAFT".equals(event.getEventStatus())) {
+            throw new BizException(ErrorCode.CATALOG_EVENT_NOT_PUBLISHABLE, "仅草稿活动可发布");
+        }
+        LocalDateTime now = TimeUtils.nowUtc();
+        if (event.getStartTime() == null || !event.getStartTime().isAfter(now)) {
+            throw new BizException(ErrorCode.CATALOG_EVENT_NOT_PUBLISHABLE, "活动开始时间必须晚于当前时间");
+        }
+        if (event.getSaleStartTime() == null || event.getSaleEndTime() == null
+                || !event.getSaleEndTime().isAfter(event.getSaleStartTime())) {
+            throw new BizException(ErrorCode.CATALOG_EVENT_NOT_PUBLISHABLE, "售卖时间设置不合法");
+        }
+        TicketTypeSummaryQueryDTO query = new TicketTypeSummaryQueryDTO();
+        query.setEventIds(Collections.singletonList(eventId));
+        List<EventTicketTypeSummaryDTO> summaries = ResultUtils.requireOk(ticketTypeClient.listSummaries(query));
+        List<TicketTypeBriefDTO> ticketTypes = new ArrayList<>();
+        if (summaries != null) {
+            for (EventTicketTypeSummaryDTO summary : summaries) {
+                if (eventId.equals(summary.getEventId()) && summary.getTicketTypes() != null) {
+                    ticketTypes.addAll(summary.getTicketTypes());
+                    break;
+                }
+            }
+        }
+        if (ticketTypes.isEmpty()) {
+            throw new BizException(ErrorCode.CATALOG_TICKET_TYPE_REQUIRED);
+        }
+        boolean hasPaidTicket = ticketTypes.stream()
+                .anyMatch(item -> item.getPriceAmount() != null
+                        && item.getPriceAmount().compareTo(BigDecimal.ZERO) > 0);
+        if (hasPaidTicket && organizerService.findActivePayoutAccount(organizer.getId(), true, true) == null) {
+            throw new BizException(ErrorCode.CATALOG_PAYOUT_ACCOUNT_REQUIRED);
+        }
+        transactionTemplate.executeWithoutResult(status -> {
+            EventInfo latest = getById(eventId);
+            if (latest == null || !"DRAFT".equals(latest.getEventStatus())) {
+                throw new BizException(ErrorCode.CATALOG_EVENT_NOT_PUBLISHABLE, "活动状态已变化，无法发布");
+            }
+            latest.setEventStatus("PUBLISHED");
+            latest.setCancelReason(null);
+            latest.setEventVersion(1);
+            latest.setUpdateTime(now);
+            updateById(latest);
+            publishEvent(latest, organizer.getName(), EventMessageConstant.EVENT_CATALOG_PUBLISHED, now);
+            event.setEventStatus(latest.getEventStatus());
+            event.setEventVersion(latest.getEventVersion());
+            event.setCancelReason(null);
+            event.setUpdateTime(now);
+        });
+        invalidateCacheVersion();
+        return buildOrganizerDetailVO(event, organizer);
+    }
+
+    @Override
+    @GlobalTransactional(name = "catalog-event-cancel", timeoutMills = 60000, rollbackFor = Exception.class)
+    public EventDetailVO cancelOrganizerEvent(Long userId, Long eventId, OrganizerEventCancelDTO dto) {
+        OrganizerProfile organizer = requireActiveOrganizer(userId);
+        EventInfo event = requireOwnedEvent(organizer, eventId);
+        if ("CANCELLED".equals(event.getEventStatus())) {
+            return buildOrganizerDetailVO(event, organizer);
+        }
+        if ("ENDED".equals(event.getEventStatus())) {
+            throw new BizException(ErrorCode.CATALOG_EVENT_NOT_EDITABLE, "活动已结束，不可取消");
+        }
+        LocalDateTime now = TimeUtils.nowUtc();
+        String reason = dto != null && StringUtils.hasText(dto.getReason())
+                ? dto.getReason().trim() : "主办方取消活动";
+        int[] newVersion = new int[1];
+        transactionTemplate.executeWithoutResult(status -> {
+            EventInfo latest = getById(eventId);
+            if (latest == null) {
+                throw new BizException(ErrorCode.CATALOG_EVENT_NOT_FOUND);
+            }
+            if ("CANCELLED".equals(latest.getEventStatus())) {
+                newVersion[0] = latest.getEventVersion() == null ? 1 : latest.getEventVersion();
+                return;
+            }
+            int version = nextVersion(latest);
+            latest.setEventStatus("CANCELLED");
+            latest.setCancelReason(reason);
+            latest.setEventVersion(version);
+            latest.setUpdateTime(now);
+            updateById(latest);
+            publishEvent(latest, organizer.getName(), EventMessageConstant.EVENT_CATALOG_CANCELLED, now);
+            newVersion[0] = version;
+            event.setEventStatus("CANCELLED");
+            event.setCancelReason(reason);
+            event.setEventVersion(version);
+            event.setUpdateTime(now);
+        });
+        StopSaleRequestDTO stopSaleRequest = new StopSaleRequestDTO();
+        stopSaleRequest.setEventId(eventId);
+        stopSaleRequest.setEventVersion(newVersion[0]);
+        ResultUtils.requireOk(saleControlClient.stopSale(stopSaleRequest));
+        invalidateCacheVersion();
+        return buildOrganizerDetailVO(event, organizer);
+    }
+
+    private OrganizerProfile requireActiveOrganizer(Long userId) {
+        OrganizerProfile organizer = organizerService.requireByUserId(userId);
+        if (!"ACTIVE".equals(organizer.getOrganizerStatus())) {
+            throw new BizException(ErrorCode.CATALOG_ORGANIZER_NOT_ACTIVE);
+        }
+        return organizer;
+    }
+
+    private EventInfo requireOwnedEvent(OrganizerProfile organizer, Long eventId) {
+        EventInfo event = getById(eventId);
+        if (event == null) {
+            throw new BizException(ErrorCode.CATALOG_EVENT_NOT_FOUND);
+        }
+        if (!organizer.getId().equals(event.getOrganizerId())) {
+            throw new BizException(ErrorCode.FORBIDDEN, "无权管理该活动");
+        }
+        return event;
+    }
+
+    private void validateOrganizerEventFields(String title, String categoryCode, String cityCode,
+                                              LocalDateTime startTime, LocalDateTime endTime,
+                                              LocalDateTime saleStartTime, LocalDateTime saleEndTime,
+                                              String venueName, String address) {
+        if (!StringUtils.hasText(title) || !StringUtils.hasText(venueName) || !StringUtils.hasText(address)) {
+            throw new BizException(ErrorCode.VALIDATION_ERROR, "标题、场馆名称与地址不能为空");
+        }
+        if (CategoryEnum.fromCode(categoryCode == null ? null : categoryCode.trim().toUpperCase()) == null) {
+            throw new BizException(ErrorCode.VALIDATION_ERROR, "分类编码不合法");
+        }
+        if (CityEnum.fromCode(cityCode == null ? null : cityCode.trim()) == null) {
+            throw new BizException(ErrorCode.VALIDATION_ERROR, "城市编码不合法");
+        }
+        if (startTime == null || endTime == null || !endTime.isAfter(startTime)) {
+            throw new BizException(ErrorCode.VALIDATION_ERROR, "结束时间必须晚于开始时间");
+        }
+        if (saleStartTime == null || saleEndTime == null || !saleEndTime.isAfter(saleStartTime)) {
+            throw new BizException(ErrorCode.VALIDATION_ERROR, "停售时间必须晚于开售时间");
+        }
+    }
+
+    private EventDetailVO buildOrganizerDetailVO(EventInfo event, OrganizerProfile organizer) {
+        List<String> galleryUrls = new ArrayList<>();
+        List<EventMedia> galleryMedias = eventMediaMapper.selectList(new LambdaQueryWrapper<EventMedia>()
+                .eq(EventMedia::getEventId, event.getId())
+                .eq(EventMedia::getMediaType, "GALLERY")
+                .orderByAsc(EventMedia::getSortNo)
+                .orderByAsc(EventMedia::getId));
+        for (EventMedia media : galleryMedias) {
+            String url = storageService.presignedGetUrl(media.getObjectKey());
+            if (url != null) {
+                galleryUrls.add(url);
+            }
+        }
+        boolean priceAvailable = true;
+        List<TicketTypeBriefDTO> ticketTypes = new ArrayList<>();
+        BigDecimal priceMin = null;
+        BigDecimal priceMax = null;
+        String currency = event.getCurrency();
+        Result<List<EventTicketTypeSummaryDTO>> summaryResult = queryTicketSummaries(Collections.singletonList(event.getId()));
+        if (summaryResult == null || !"OK".equals(summaryResult.getCode())) {
+            priceAvailable = false;
+        } else if (summaryResult.getData() != null) {
+            for (EventTicketTypeSummaryDTO summary : summaryResult.getData()) {
+                if (event.getId().equals(summary.getEventId())) {
+                    priceMin = summary.getMinPrice();
+                    priceMax = summary.getMaxPrice();
+                    currency = summary.getCurrency() == null ? currency : summary.getCurrency();
+                    ticketTypes = summary.getTicketTypes() == null ? new ArrayList<>() : summary.getTicketTypes();
+                    break;
+                }
+            }
+        }
+        EventDetailVO vo = new EventDetailVO();
+        vo.setId(event.getId());
+        vo.setTitle(event.getTitle());
+        vo.setDescription(event.getDescription());
+        vo.setCategoryCode(event.getCategoryCode());
+        vo.setCoverUrl(storageService.presignedGetUrl(event.getCoverObjectKey()));
+        vo.setStartTime(event.getStartTime());
+        vo.setEndTime(event.getEndTime());
+        vo.setSaleStartTime(event.getSaleStartTime());
+        vo.setSaleEndTime(event.getSaleEndTime());
+        vo.setVenueName(event.getVenueName());
+        vo.setAddress(event.getAddress());
+        vo.setCityCode(event.getCityCode());
+        vo.setOrganizerId(event.getOrganizerId());
+        vo.setOrganizerName(organizer.getName());
+        vo.setPriceMin(priceMin);
+        vo.setPriceMax(priceMax);
+        vo.setCurrency(currency);
+        vo.setPriceAvailable(priceAvailable);
+        vo.setEventStatus(event.getEventStatus());
+        vo.setEventVersion(event.getEventVersion());
+        vo.setCancelReason(event.getCancelReason());
+        vo.setGalleryUrls(galleryUrls);
+        vo.setTicketTypes(ticketTypes);
+        OrganizerBriefVO brief = new OrganizerBriefVO();
+        brief.setId(organizer.getId());
+        brief.setName(organizer.getName());
+        brief.setAvatarUrl(storageService.presignedGetUrl(organizer.getAvatarObjectKey()));
+        brief.setBio(organizer.getBio());
+        vo.setOrganizer(brief);
+        return vo;
     }
 
     private EventPageVO queryEvents(EventQueryDTO query, Long organizerId) {
@@ -491,7 +871,7 @@ public class EventServiceImpl extends ServiceImpl<EventInfoMapper, EventInfo> im
         return vo;
     }
 
-    private EventSnapshotDTO toSnapshot(EventInfo event, String organizerName) {
+    private EventSnapshotDTO toSnapshot(EventInfo event, OrganizerProfile organizer) {
         EventSnapshotDTO dto = new EventSnapshotDTO();
         dto.setId(event.getId());
         dto.setTitle(event.getTitle());
@@ -500,7 +880,8 @@ public class EventServiceImpl extends ServiceImpl<EventInfoMapper, EventInfo> im
         dto.setCoverObjectKey(event.getCoverObjectKey());
         dto.setCoverUrl(storageService.presignedGetUrl(event.getCoverObjectKey()));
         dto.setOrganizerId(event.getOrganizerId());
-        dto.setOrganizerName(organizerName);
+        dto.setOrganizerUserId(organizer == null ? null : organizer.getUserId());
+        dto.setOrganizerName(organizer == null ? null : organizer.getName());
         dto.setStartTime(event.getStartTime());
         dto.setEndTime(event.getEndTime());
         dto.setSaleStartTime(event.getSaleStartTime());
@@ -531,6 +912,7 @@ public class EventServiceImpl extends ServiceImpl<EventInfoMapper, EventInfo> im
         dto.setAddress(event.getAddress());
         dto.setCityCode(event.getCityCode());
         dto.setEventStatus(event.getEventStatus());
+        dto.setSaleMode(event.getSaleMode());
         dto.setCancelReason(event.getCancelReason());
         dto.setOccurredTime(occurredTime);
         outboxService.append("EVENT", String.valueOf(event.getId()), eventType, dto);

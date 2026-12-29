@@ -1,6 +1,13 @@
 package com.evenro.eventbooking.core.network.dto
 
 import com.evenro.eventbooking.core.model.AppNotification
+import com.evenro.eventbooking.core.model.Order
+import com.evenro.eventbooking.core.model.OrderItem
+import com.evenro.eventbooking.core.model.OrderPage
+import com.evenro.eventbooking.core.model.PayInfo
+import com.evenro.eventbooking.core.model.Ticket
+import com.evenro.eventbooking.core.model.VoucherCheck
+
 import com.evenro.eventbooking.core.model.AuthSession
 import com.evenro.eventbooking.core.model.EventDetail
 import com.evenro.eventbooking.core.model.EventPage
@@ -103,6 +110,8 @@ fun TicketTypeDto.toDomain(): TicketType = TicketType(
     minPerOrder = minPerOrder,
     maxPerOrder = maxPerOrder,
     saleStatus = saleStatus,
+    remainingStock = remainingStock,
+    active = active,
 )
 
 fun EventDetailDto.toDomain(): EventDetail = EventDetail(
@@ -210,4 +219,82 @@ fun NotificationPageDto.toDomain(): NotificationPage = NotificationPage(
     nextCursor = nextCursor,
     hasMore = hasMore,
     unreadCount = unreadCount,
+)
+
+fun OrderItemDto.toDomain(): OrderItem = OrderItem(
+    ticketTypeId = ticketTypeId,
+    ticketTypeName = ticketTypeName,
+    quantity = quantity,
+    unitAmount = unitAmount,
+    subtotalAmount = subtotalAmount,
+)
+
+fun OrderDto.toDomain(): Order = Order(
+    id = id,
+    orderNo = orderNo,
+    orderStatus = orderStatus,
+    canPay = canPay,
+    closeReason = closeReason,
+    eventId = eventId,
+    eventTitle = eventTitle,
+    coverUrl = coverUrl,
+    venueName = venueName,
+    startTime = startTime,
+    endTime = endTime,
+    items = items.map { it.toDomain() },
+    itemCount = itemCount,
+    totalAmount = totalAmount,
+    discountAmount = discountAmount,
+    payableAmount = payableAmount,
+    paidAmount = paidAmount,
+    currency = currency,
+    voucherCode = voucherCode,
+    expireTime = expireTime,
+    paidTime = paidTime,
+    closedTime = closedTime,
+    createTime = createTime,
+)
+
+fun OrderPageDto.toDomain(): OrderPage = OrderPage(
+    items = items.map { it.toDomain() },
+    nextCursor = nextCursor,
+    hasMore = hasMore,
+)
+
+fun PayDto.toDomain(): PayInfo = PayInfo(
+    orderId = orderId,
+    orderNo = orderNo,
+    paymentNo = paymentNo,
+    channel = channel,
+    paymentStatus = paymentStatus,
+    amount = amount,
+    mock = mock,
+    payParams = payParams ?: emptyMap(),
+)
+
+fun VoucherValidateDto.toDomain(): VoucherCheck = VoucherCheck(
+    valid = valid,
+    code = code,
+    name = name,
+    discountAmount = discountAmount,
+    message = message,
+)
+
+fun TicketDto.toDomain(): Ticket = Ticket(
+    id = id,
+    ticketNo = ticketNo,
+    ticketCode = ticketCode,
+    orderId = orderId,
+    orderNo = orderNo,
+    eventId = eventId,
+    ticketTypeId = ticketTypeId,
+    ticketTypeName = ticketTypeName,
+    ticketStatus = ticketStatus,
+    eventTitle = eventTitle,
+    venueName = venueName,
+    startTime = startTime,
+    endTime = endTime,
+    coverUrl = coverUrl,
+    issuedTime = issuedTime,
+    usedTime = usedTime,
 )

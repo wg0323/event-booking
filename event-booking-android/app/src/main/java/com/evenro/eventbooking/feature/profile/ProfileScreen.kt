@@ -59,6 +59,7 @@ fun ProfileScreen(
     onLoginClick: () -> Unit,
     onSubscriptionsClick: () -> Unit,
     onNotificationsClick: () -> Unit,
+    onOrdersClick: (String) -> Unit,
     onEditClick: () -> Unit,
     onRetry: () -> Unit,
     onConfirmLogout: () -> Unit,
@@ -81,6 +82,7 @@ fun ProfileScreen(
                     onLoginClick = onLoginClick,
                     onSubscriptionsClick = onSubscriptionsClick,
                     onNotificationsClick = onNotificationsClick,
+                    onOrdersClick = onOrdersClick,
                     onEditClick = onEditClick,
                     onLogoutClick = { showLogoutDialog = true },
                     onTip = onTip,
@@ -145,6 +147,7 @@ private fun ProfileContent(
     onLoginClick: () -> Unit,
     onSubscriptionsClick: () -> Unit,
     onNotificationsClick: () -> Unit,
+    onOrdersClick: (String) -> Unit,
     onEditClick: () -> Unit,
     onLogoutClick: () -> Unit,
     onTip: (Int) -> Unit,
@@ -293,10 +296,17 @@ private fun ProfileContent(
                 )
                 MenuDivider()
                 MenuRow(
+                    iconRes = R.drawable.ic_receipt_long,
+                    text = stringResource(R.string.profile_menu_orders),
+                    note = stringResource(R.string.profile_menu_orders_note),
+                    onClick = { onOrdersClick("orders") },
+                )
+                MenuDivider()
+                MenuRow(
                     iconRes = R.drawable.ic_confirmation_number,
                     text = stringResource(R.string.profile_menu_tickets),
                     note = stringResource(R.string.profile_menu_tickets_note),
-                    onClick = { onTip(R.string.msg_stage3_tickets) },
+                    onClick = { onOrdersClick("tickets") },
                 )
             }
         }

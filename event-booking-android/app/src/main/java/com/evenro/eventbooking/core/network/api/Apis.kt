@@ -24,6 +24,16 @@ import com.evenro.eventbooking.core.network.dto.UpdateProfileRequest
 import com.evenro.eventbooking.core.network.dto.UpdateRulesRequest
 import com.evenro.eventbooking.core.network.dto.UserProfileDto
 import com.evenro.eventbooking.core.network.dto.VerifyEmailRequest
+import com.evenro.eventbooking.core.network.dto.CreateOrderRequest
+import com.evenro.eventbooking.core.network.dto.MockNotifyRequest
+import com.evenro.eventbooking.core.network.dto.MockNotifyResultDto
+import com.evenro.eventbooking.core.network.dto.OrderDto
+import com.evenro.eventbooking.core.network.dto.OrderPageDto
+import com.evenro.eventbooking.core.network.dto.PayDto
+import com.evenro.eventbooking.core.network.dto.PayRequest
+import com.evenro.eventbooking.core.network.dto.TicketDto
+import com.evenro.eventbooking.core.network.dto.VoucherValidateDto
+import com.evenro.eventbooking.core.network.dto.VoucherValidateRequest
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
@@ -100,6 +110,48 @@ interface CatalogApi {
 interface TicketingApi {
     @GET("api/ticketing/events/{eventId}/ticket-types")
     suspend fun ticketTypes(@Path("eventId") eventId: String): ApiEnvelope<List<TicketTypeDto>>
+
+    @GET("api/ticketing/users/me/tickets")
+    suspend fun myTickets(
+        @Query("status") status: String? = null,
+        @Query("cursor") cursor: String? = null,
+        @Query("limit") limit: Int? = 20,
+    ): ApiEnvelope<List<TicketDto>>
+
+    @GET("api/ticketing/orders/{orderId}/tickets")
+    suspend fun orderTickets(@Path("orderId") orderId: String): ApiEnvelope<List<TicketDto>>
+}
+
+interface OrderApi {
+    @POST("api/order/orders")
+    suspend fun createOrder(@Body body: CreateOrderRequest): ApiEnvelope<OrderDto>
+
+    @POST("api/order/orders/{orderId}/pay")
+    suspend fun payOrder(@Path("orderId") orderId: String, @Body body: PayRequest): ApiEnvelope<PayDto>
+
+    @GET("api/order/orders/{orderId}")
+    suspend fun orderDetail(@Path("orderId") orderId: String): ApiEnvelope<OrderDto>
+
+    @GET("api/order/orders")
+    suspend fun orders(
+        @Query("status") status: String? = null,
+        @Query("cursor") cursor: String? = null,
+        @Query("limit") limit: Int? = 20,
+    ): ApiEnvelope<OrderPageDto>
+
+    @POST("api/order/orders/{orderId}/cancel")
+    suspend fun cancelOrder(@Path("orderId") orderId: String): ApiEnvelope<OrderDto>
+
+    @POST("api/order/vouchers/validate")
+    suspend fun validateVoucher(@Body body: VoucherValidateRequest): ApiEnvelope<VoucherValidateDto>
+}
+
+interface PaymentDevApi {
+    @POST("api/payment/dev/mock/payments/{paymentNo}/notify")
+    suspend fun mockNotify(
+        @Path("paymentNo") paymentNo: String,
+        @Body body: MockNotifyRequest,
+    ): ApiEnvelope<MockNotifyResultDto>
 }
 
 interface SubscriptionApi {

@@ -45,4 +45,10 @@ public class TicketTypeBriefDTO {
 
     @Schema(description = "可售状态：NOT_ON_SALE/ON_SALE/SOLD_OUT/ENDED/INACTIVE")
     private String saleStatus;
+
+    @Schema(description = "剩余可售库存（总库存 - 已售 - 已锁定）")
+    private Integer remainingStock;
+
+    @Schema(description = "是否启用：true-启用，false-停用")
+    private Boolean active;
 }

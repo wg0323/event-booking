@@ -93,7 +93,24 @@ services:
       - "9411:9411"
     restart: unless-stopped
 
+  seata-server:
+    image: apache/seata-server:2.5.0
+    container_name: event-booking-seata
+    mem_limit: 768m
+    ports:
+      - "8091:8091"
+      - "7091:7091"
+    environment:
+      SEATA_PORT: 8091
+      STORE_MODE: file
+      SEATA_IP: 127.0.0.1
+    volumes:
+      - ./seata/application.yml:/seata-server/resources/application.yml:ro
+      - seata-data:/seata-server/sessionStore
+    restart: unless-stopped
+
 volumes:
   nacos-data:
   mysql-data:
   minio-data:
+  seata-data:

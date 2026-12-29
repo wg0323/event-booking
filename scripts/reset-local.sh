@@ -11,8 +11,10 @@ DROP DATABASE IF EXISTS event_booking_auth; \
 DROP DATABASE IF EXISTS event_booking_catalog; \
 DROP DATABASE IF EXISTS event_booking_subscription; \
 DROP DATABASE IF EXISTS event_booking_notification; \
-DROP DATABASE IF EXISTS event_booking_ticketing;"
-for q in event-booking.notification.request event-booking.subscription.catalog event-booking.dead; do
+DROP DATABASE IF EXISTS event_booking_ticketing; \
+DROP DATABASE IF EXISTS event_booking_order; \
+DROP DATABASE IF EXISTS event_booking_payment;"
+for q in event-booking.notification.request event-booking.subscription.catalog event-booking.dead event-booking.order.payment event-booking.order.catalog event-booking.ticketing.order event-booking.ticketing.catalog event-booking.subscription.ticketing event-booking.catalog.order; do
   docker exec event-booking-rabbitmq rabbitmqctl purge_queue "$q" >/dev/null 2>&1 || true
 done
 docker exec event-booking-redis redis-cli FLUSHDB >/dev/null
